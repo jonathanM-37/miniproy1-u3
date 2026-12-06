@@ -1,118 +1,107 @@
-# Guía de Ejecución - Mini Proyecto 2 (E-Commerce)
+# Guía de Ejecución - Mini Proyecto 3 (Unidad 3)
+## E-Commerce: Productos, Ventas, Archivos, Notificaciones y Autenticación de Dos Factores (2FA)
 
-Esta guía explica paso a paso cómo poner en marcha el sistema, qué cambió respecto a la versión anterior y cómo probar cada funcionalidad para el reporte/evaluación.
+Esta guía explica paso a paso cómo poner en marcha el sistema, las nuevas características implementadas y cómo probar cada uno de los requisitos solicitados en `Cambios.txt`.
 
 ---
 
-## ⚡ ¿Es igual a antes?
+## ⚡ Nuevas Funcionalidades Implementadas
 
-**En esencia el flujo principal es similar (`php artisan serve`), pero hay 3 diferencias fundamentales que DEBES realizar:**
+1. **🔐 Autenticación de Dos Factores (2FA) Manual (Obligatorio):**
+   - No utiliza Breeze, Fortify ni Jetstream.
+   - En la primera fase se validan credenciales (correo y contraseña). **NO inicia sesión inmediatamente**.
+   - Se genera un código OTP numérico de 6 dígitos con expiración de 5 minutos y se almacena en la tabla `codigos_verificacion`.
+   - Se envía automáticamente por correo mediante el Mailable `Codigo2FAMailable`.
+   - Formulario interactivo en `/verificar-2fa` con opción de reenvío.
+   - Bitácora obligatoria en `storage/logs/autenticacion.log` con eventos:
+     * *Login correcto (fase 1)*
+     * *Codigo 2FA generado*
+     * *Codigo validado correctamente*
+     * *Codigo 2FA invalido*
+     * *Codigo 2FA expirado*
 
-1. **Hay que rehacer las migraciones y seeders:**  
-   Como se cambiaron los modelos y la estructura relacional (`usuarios`, `productos`, `categorias`, `categoria_producto`, `ventas`), debes ejecutar:
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-2. **Las credenciales de acceso cambiaron:**  
-   Ahora se utiliza el formato institucional del **TecNM Tuxtla** con contraseña única **`123`**:
-   - 👑 **Administrador:** `jlopez@tuxtla.tecnm.mx` | Clave: `123`
-   - 👔 **Gerente:** `msanchez@tuxtla.tecnm.mx` | Clave: `123`
-   - 🛒 **Cliente 1:** `mhernandez@tuxtla.tecnm.mx` | Clave: `123`
-   - 🛒 **Cliente 2:** `pmartinez@tuxtla.tecnm.mx` | Clave: `123`
-3. **Nuevos archivos de bitácora en tiempo real:**  
-   Al interactuar con el sistema se escribirán automáticamente los logs en:
-   - `storage/logs/autenticacion.log`
-   - `storage/logs/productos.log`
-   - `storage/logs/ventas.log`
+2. **📦 Gestión de Archivos (Discos Público y Privado):**
+   - **Disco Público (`public`):** Almacena múltiples fotografías por producto (`fotos`), desplegadas en vistas de catálogo y detalle (`asset('storage/...')`).
+   - **Disco Privado (`private`):** Almacena de forma protegida el `ticket` o comprobante de compra. **No es accesible públicamente**. Se sirve exclusivamente mediante controlador autorizado `VentaController::ticket()` con la policy `verTicket`.
+
+3. **🛡️ Políticas de Acceso (Policies):**
+   - **Administrador:** Ver estadísticas del sistema, dashboard general y gestión total de usuarios.
+   - **Gerente:** Validar ventas, consultar todos los tickets y gestionar catálogo.
+   - **Cliente:** Solo ver sus propias compras y sus propios tickets.
+   - Reglas específicas: Solo gerente/admin puede validar venta (`validar`); solo dueño o gerencia puede ver ticket (`verTicket`).
+
+4. **📧 Notificaciones por Correo (Mailables):**
+   - `Codigo2FAMailable`: Código OTP para 2FA.
+   - `VentaValidadaVendedor`: Notificación al vendedor con el producto vendido y datos del comprador.
+   - `VentaValidadaComprador`: Notificación al comprador con el correo del vendedor e instrucción de contacto.
+
+5. **📊 Dashboard Administrativo Exclusivo con Eloquent:**
+   - Resuelto **sin SQL directo**, **sin `DB::raw`** y **sin queries manuales**.
+   - Utiliza exclusivamente relaciones Eloquent: `hasMany`, `belongsToMany` y `hasManyThrough` (`Usuario::ventasDeMisProductos`).
+   - Muestra: Total de usuarios, total de vendedores, total de compradores, productos por categoría, producto más vendido y comprador más frecuente por categoría.
+
+6. **🌱 Poblamiento de Datos:**
+   - **100 usuarios** creados (70 compradores y 30 vendedores).
+   - Cada vendedor cuenta con al menos **3 productos**.
+   - Cada producto cuenta con al menos **1 categoría**.
+   - Ventas con tickets y estados para alimentar el dashboard.
+
+7. **✅ CRUD Completo y Validaciones FormRequest:**
+   - CRUD para `Productos`, `Categorías` y `Ventas` con sus respectivos modelos, migraciones, controladores, FormRequests y Policies.
+   - Mínimo 3 FormRequests con reglas `required`, `string`, `numeric`, `exists`, `min`, `max`, `image`.
+
+---
+
+## 🔑 Cuentas de Acceso Preconfiguradas (Contraseña para todas: `123`)
+
+| Rol | Correo Electrónico | Contraseña | Nivel / Permisos |
+|---|---|---|---|
+| 👑 **Administrador** | `admin@tienda.com` (o `jlopez@tuxtla.tecnm.mx`) | `123` | Dashboard general, estadísticas y gestión de usuarios. |
+| 👔 **Gerente** | `gerente@tienda.com` (o `msanchez@tuxtla.tecnm.mx`) | `123` | Validación de ventas, todos los tickets, catálogo. |
+| 💼 **Vendedor** | `vendedor@tienda.com` (y 30 vendedores `vendedor1`..`30`) | `123` | Catálogo de productos propios, ventas de sus productos. |
+| 🛒 **Cliente** | `cliente@tienda.com` (y 70 compradores `comprador1`..`70`) | `123` | Compra de artículos, ver sus compras y tickets propios. |
 
 ---
 
 ## 🚀 Pasos para Iniciar el Proyecto
 
-### Paso 1: Abrir Terminal en la Carpeta del Proyecto
-Asegúrate de estar ubicado en la raíz del proyecto:
-```bash
-cd c:\Users\jonathan\Downloads\web\miniproy
-```
-*(O si usas Laragon en `c:\laragon\www\miniproy`)*.
-
----
-
-### Paso 2: Base de Datos (Elegir MySQL o SQLite)
-
-#### Opción A: Usar MySQL con Laragon (Recomendado para evidencias de phpMyAdmin)
-1. Abre **Laragon** y presiona el botón **"Start All"** (para iniciar MySQL y Apache).
-2. Abre **phpMyAdmin** (`http://localhost/phpmyadmin`) y asegúrate de tener creada la base de datos `ecommerce_db`.
-3. Verifica que en tu archivo `.env` tengas:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=ecommerce_db
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-#### Opción B: Usar SQLite (Rápido, no requiere encender MySQL)
-Si prefieres no usar MySQL de momento, en tu archivo `.env` simplemente define:
-```env
-DB_CONNECTION=sqlite
-```
-*(Ya existe el archivo `database/database.sqlite` preparado)*.
-
----
-
-### Paso 3: Ejecutar Migraciones y Poblado de Datos (Seeders)
-
-Ejecuta el siguiente comando para limpiar y crear todas las tablas con sus relaciones y datos de prueba:
+### 1. Recrear Base de Datos y Poblado (Seeders)
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-Esto generará automáticamente:
-- ✅ Tabla `usuarios` con roles de Administrador, Gerente y Clientes.
-- ✅ Tabla `categorias` con categorías de prueba.
-- ✅ Tabla `productos` asignados al vendedor (Gerente/Admin).
-- ✅ Tabla pivote `categoria_producto` con relaciones muchos a muchos.
-- ✅ Tabla `ventas` con llaves foráneas a productos, vendedor y cliente.
+### 2. Generar Enlace Simbólico de Almacenamiento (Disco Público)
+```bash
+php artisan storage:link
+```
 
----
-
-### Paso 4: Levantar el Servidor de Desarrollo
-
-Inicia el servidor local de Laravel:
+### 3. Iniciar el Servidor de Desarrollo
 ```bash
 php artisan serve
 ```
-
-Abre tu navegador web en:
-👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
-
-*(Si tienes Laragon con Virtual Hosts activo, también puedes acceder mediante tu dominio local habitual como `http://miniproy.test`)*.
+Abre tu navegador en: 👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
 
 ---
 
-## 🧪 Guía Rápida para Captura de Evidencias (Reporte PDF)
+## 🧪 Cómo Probar el Flujo 2FA
 
-| Requisito | Dónde probarlo | Qué evidenciar |
-|---|---|---|
-| **1️⃣ Modelo Usuario** | phpMyAdmin o `http://127.0.0.1:8000/usuarios` | Tabla `usuarios` con campos `nombre`, `apellidos`, `correo`, `clave`, `rol`. |
-| **2️⃣ Login manual** | `http://127.0.0.1:8000/login` | - Login con clave incorrecta (muestra mensaje de error).<br>- Login con `jlopez@tuxtla.tecnm.mx` / `123` (entra con éxito al panel). |
-| **3️⃣ Policies (Acceso denegado)** | Iniciar sesión como **Cliente** e intentar abrir: `http://127.0.0.1:8000/productos/1/editar` | Muestra pantalla de **403 | THIS ACTION IS UNAUTHORIZED** (cumple política). |
-| **4️⃣ Relación Usuario-Producto** | `http://127.0.0.1:8000/productos` | Cada producto muestra claramente la tarjeta con su vendedor asignado. |
-| **5️⃣ Relación Producto-Categoría** | `http://127.0.0.1:8000/categorias` y detalle de categoría | Un producto tiene múltiples etiquetas de categoría y cada categoría lista sus productos. |
-| **6️⃣ Relación Venta** | `http://127.0.0.1:8000/ventas` | Al comprar un producto se genera el comprobante mostrando: producto, comprador (cliente) y vendedor. |
-| **7️⃣ Validación FormRequest** | `http://127.0.0.1:8000/productos/crear` | Enviar el formulario vacío y mostrar los mensajes de error en rojo. |
-| **8️⃣ Seeders y Factory** | Base de datos o listado de usuarios | Usuarios creados con los nombres permitidos (`Juan`, `Mario`, `Maria`, `Pedro`) y correos `@tuxtla.tecnm.mx`. |
-| **9️⃣ Bitácoras (Logs)** | Carpeta `storage/logs/` | Abrir los archivos `autenticacion.log`, `productos.log` y `ventas.log` para mostrar los registros generados en tiempo real. |
-| **🔟 Migraciones** | phpMyAdmin (Diseñador / Estructura) | Mostrar las 5 tablas creadas y sus relaciones de llave foránea. |
+1. Ve a `http://127.0.0.1:8000/login`.
+2. Ingresa `admin@tienda.com` y clave `123`.
+3. Al hacer clic en **Iniciar Sesión**, el sistema **NO iniciará sesión de inmediato**.
+4. Serás redirigido a `http://127.0.0.1:8000/verificar-2fa`.
+5. Como en entorno local el mailer está en modo `log`, abre el archivo:
+   - `storage/logs/laravel.log` o consulta la tabla `codigos_verificacion` en la base de datos para ver el código generado (ej. `654321`).
+   - También revisa `storage/logs/autenticacion.log` donde verás `Login correcto (fase 1)` y `Codigo 2FA generado`.
+6. Ingresa el código en el formulario y pulsa **Validar Código**.
+7. Accederás al panel de control correspondiente y se registrará `Codigo validado correctamente` y `Login exitoso`.
 
 ---
 
-## 🛠️ Ejecutar Pruebas Automatizadas
+## 🧪 Ejecutar la Suite de Pruebas Automatizadas
 
-Para verificar que todo el código cumple al 100% las especificaciones:
+Para validar que todos los 34 tests pasan con 100% de éxito:
 ```bash
-php vendor/phpunit/phpunit/phpunit
+php artisan test
 ```
-*(O `php artisan test`)*. Verás que los **26 tests pasan con 105 aserciones y 0 errores**.
+*(O `php ./vendor/bin/phpunit`)*.
+Verás que los **34 tests pasan con 416 aserciones y 0 errores**.

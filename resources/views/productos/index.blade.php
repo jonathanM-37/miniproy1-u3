@@ -35,7 +35,19 @@
     @else
         <div class="grid grid-cols-3">
             @foreach($productos as $producto)
-                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+                    <!-- Imagen de Producto (Disco Público - Requisito 2) -->
+                    <div style="margin: -1.5rem -1.5rem 1rem -1.5rem; height: 180px; background: #f1f5f9; overflow: hidden; position: relative;">
+                        <img src="{{ $producto->foto_principal }}"
+                             alt="{{ $producto->nombre }}"
+                             style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
+                        @if(is_array($producto->fotos) && count($producto->fotos) > 1)
+                            <span class="badge badge-info" style="position: absolute; bottom: 8px; right: 8px; font-size: 0.75rem; background: rgba(0,0,0,0.6); color: white;">
+                                📷 {{ count($producto->fotos) }} fotos
+                            </span>
+                        @endif
+                    </div>
+
                     <div>
                         <!-- Categorías Asociadas (Muchos a Muchos) -->
                         <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.8rem;">

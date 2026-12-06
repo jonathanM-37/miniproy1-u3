@@ -21,6 +21,18 @@ class VentaFactory extends Factory
             'cliente_id' => Usuario::factory()->cliente(),
             'fecha' => now(),
             'total' => $producto->precio,
+            'ticket' => null,
+            'estado' => 'validada',
         ];
+    }
+
+    public function validada(): static
+    {
+        return $this->state(fn () => ['estado' => 'validada']);
+    }
+
+    public function pendiente(): static
+    {
+        return $this->state(fn () => ['estado' => 'pendiente']);
     }
 }

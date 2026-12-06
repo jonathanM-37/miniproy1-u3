@@ -107,8 +107,54 @@
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
                 <span>Estado de Transacción:</span>
-                <span class="badge badge-success">Pagado y Registrado en Bitácora</span>
+                <div>
+                    @if($venta->estaValidada())
+                        <span class="badge badge-success">✔ Validada por Gerente</span>
+                    @else
+                        <span class="badge badge-warning">⏳ Pendiente de Validación</span>
+                    @endif
+                </div>
             </div>
+
+            <!-- Requisito 2 & 3: Ticket en Disco Privado servido por controlador autorizado -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); padding-top: 0.5rem; border-top: 1px dashed var(--border-color);">
+                <span>Ticket / Comprobante (Disco Privado):</span>
+                <div>
+                    @if($venta->tieneTicket())
+                        @can('verTicket', $venta)
+                            <a href="{{ route('ventas.ticket', $venta) }}" target="_blank" class="btn btn-primary btn-sm" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                                👁️ Abrir en Pestaña Nueva
+                            </a>
+                        @else
+                            <span class="badge badge-danger">🔒 Ticket Privado (Acceso Restringido por Policy)</span>
+                        @endcan
+                    @else
+                        <span style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Sin comprobante adjunto</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Vista previa del ticket privado embebido si tiene autorización -->
+            @if($venta->tieneTicket())
+                @can('verTicket', $venta)
+                    <div style="margin-top: 1.25rem; padding: 1rem; background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-color); text-align: center;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">
+                                📄 Vista Previa del Ticket (Almacenamiento Privado Seguro)
+                            </span>
+                            <a href="{{ route('ventas.ticket', $venta) }}" download="ticket-venta-{{ $venta->id }}.png" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">
+                                💾 Descargar
+                            </a>
+                        </div>
+                        <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); display: inline-block; max-width: 100%;">
+                            <img src="{{ route('ventas.ticket', $venta) }}"
+                                 alt="Ticket de Venta #{{ $venta->id }}"
+                                 style="max-width: 100%; height: auto; max-height: 420px; border-radius: 4px; box-shadow: var(--shadow-sm); display: block; margin: 0 auto;">
+                        </div>
+                    </div>
+                @endcan
+            @endif
+
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--border-color);">
                 <span style="font-size: 1.2rem; font-weight: 800; color: var(--text-main);">Total Liquidado:</span>
                 <span style="font-size: 2rem; font-weight: 800; color: var(--primary);">
@@ -116,6 +162,24 @@
                 </span>
             </div>
         </div>
+
+        <!-- Requisito 3 & 4: Acción de Validar Venta exclusiva para Gerente / Administrador -->
+        @can('validar', $venta)
+            @if(! $venta->estaValidada())
+                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <strong style="color: #065f46; display: block; font-size: 1rem;">⚡ Acción Requerida de Gerencia:</strong>
+                        <span style="color: #047857; font-size: 0.85rem;">Esta venta está pendiente. Al validarla se enviarán automáticamente los correos al vendedor y comprador.</span>
+                    </div>
+                    <form action="{{ route('ventas.validar', $venta) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-primary" style="background: #059669; border-color: #059669;">
+                            ✔ Validar Venta y Disparar Correos
+                        </button>
+                    </form>
+                </div>
+            @endif
+        @endcan
 
         <div style="text-align: center; color: var(--text-light); font-size: 0.8rem;">
             Este comprobante fue emitido automáticamente y registrado en la bitácora <code>storage/logs/ventas.log</code>.

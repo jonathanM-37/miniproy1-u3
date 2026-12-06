@@ -40,6 +40,24 @@
 
         <div class="grid grid-cols-2" style="margin-bottom: 2rem;">
             <div>
+                <!-- Galería de Fotos del Producto (Disco Público - Requisito 2) -->
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-color); height: 280px; background: #f8fafc; margin-bottom: 0.75rem;">
+                        <img id="mainProductImage" src="{{ $producto->foto_principal }}" alt="{{ $producto->nombre }}"
+                             style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    @if(is_array($producto->fotos) && count($producto->fotos) > 0)
+                        <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;">
+                            @foreach($producto->fotos as $foto)
+                                <img src="{{ asset('storage/' . $foto) }}" alt="Miniatura"
+                                     onclick="document.getElementById('mainProductImage').src = this.src;"
+                                     style="width: 65px; height: 65px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; hover:border-primary;"
+                                     onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='transparent';">
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">
                     📝 Descripción del Producto
                 </h3>

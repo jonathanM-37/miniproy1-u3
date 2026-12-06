@@ -17,7 +17,8 @@ class ProductoFactory extends Factory
             'descripcion' => $this->faker->paragraph(2),
             'precio' => $this->faker->randomFloat(2, 50, 4500),
             'existencia' => $this->faker->numberBetween(5, 100),
-            'usuario_id' => Usuario::factory()->gerente(),
+            'fotos' => [],
+            'usuario_id' => Usuario::factory()->vendedor(),
         ];
     }
 }

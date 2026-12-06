@@ -29,6 +29,8 @@ class UpdateProductoRequest extends FormRequest
             'existencia' => ['required', 'integer', 'min:0', 'max:100000'],
             'categorias' => ['nullable', 'array'],
             'categorias.*' => ['integer', 'exists:categorias,id'],
+            'fotos' => ['nullable', 'array', 'max:5'],
+            'fotos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
     }
 
@@ -40,6 +42,8 @@ class UpdateProductoRequest extends FormRequest
             'precio' => 'precio unitario',
             'existencia' => 'unidades en existencia',
             'categorias' => 'categorías',
+            'fotos' => 'fotografías del producto',
+            'fotos.*' => 'fotografía',
         ];
     }
 

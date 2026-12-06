@@ -21,7 +21,7 @@
             <span class="badge badge-cliente">Cliente</span>
         </div>
 
-        <form action="{{ route('ventas.store') }}" method="POST">
+        <form action="{{ route('ventas.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <!-- Selección de Producto -->
@@ -72,6 +72,21 @@
                     <span>Total a Pagar:</span>
                     <span id="label-total">$0.00 MXN</span>
                 </div>
+            </div>
+
+            <!-- Ticket / Comprobante de Pago (Disco Privado - Requisito 2) -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="ticket" class="form-label">
+                    📎 Comprobante de Pago / Ticket (Disco Privado - Imagen)
+                </label>
+                <input type="file" name="ticket" id="ticket" accept="image/*"
+                       class="form-control @error('ticket') is-invalid @enderror">
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+                    🔒 Este archivo se almacenará de forma segura en un disco privado. No es accesible públicamente y solo el comprador o gerencia podrán consultarlo.
+                </p>
+                @error('ticket')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg">

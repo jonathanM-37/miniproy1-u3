@@ -65,13 +65,23 @@ class MiniProyecto2Test extends TestCase
         $badResponse->assertSessionHasErrors(['correo']);
         $this->assertGuest();
 
-        // Login correcto
+        // Login correcto (fase 1: redirección a verificación 2FA obligatoria)
         $response = $this->post(route('login.post'), [
             'correo' => 'admin_login@tuxtla.tecnm.mx',
             'clave' => '123',
         ]);
+        $this->assertGuest();
+        $response->assertRedirect(route('2fa.show'));
+
+        // Fase 2: Validación de código 2FA
+        $codigo = \App\Models\CodigoVerificacion::where('usuario_id', $usuario->id)->first();
+        $this->assertNotNull($codigo);
+
+        $res2fa = $this->post(route('2fa.verify'), [
+            'codigo' => $codigo->codigo,
+        ]);
         $this->assertAuthenticatedAs($usuario);
-        $response->assertRedirect(route('admin.dashboard'));
+        $res2fa->assertRedirect(route('admin.dashboard'));
 
         // Verificar existencia de bitácora
         $this->assertTrue(File::exists(storage_path('logs/autenticacion.log')));

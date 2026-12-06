@@ -21,8 +21,24 @@
             <span class="badge badge-gerente">{{ ucfirst(Auth::user()->rol) }}</span>
         </div>
 
-        <form action="{{ route('productos.store') }}" method="POST">
+        <form action="{{ route('productos.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
+
+            <!-- Fotos del Producto (Disco Público - Requisito 2) -->
+            <div class="form-group">
+                <label for="fotos" class="form-label">Fotografías del Producto (Múltiples imágenes - Disco Público)</label>
+                <input type="file" name="fotos[]" id="fotos" multiple accept="image/*"
+                       class="form-control @error('fotos') is-invalid @enderror @error('fotos.*') is-invalid @enderror">
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+                    Formatos permitidos: JPG, PNG, WEBP. Puedes seleccionar varias imágenes a la vez. Se almacenarán en el disco público.
+                </p>
+                @error('fotos')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
+                @error('fotos.*')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
+            </div>
 
             <!-- Nombre -->
             <div class="form-group">

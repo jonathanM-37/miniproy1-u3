@@ -39,7 +39,8 @@
                         <th>Vendedor Responsable</th>
                         <th>Fecha de Transacción</th>
                         <th>Total Pagado</th>
-                        <th style="text-align: right;">Comprobante</th>
+                        <th>Estado</th>
+                        <th style="text-align: right;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -73,10 +74,38 @@
                                     ${{ number_format($venta->total, 2) }}
                                 </span>
                             </td>
+                            <td>
+                                @if($venta->estaValidada())
+                                    <span class="badge badge-success">Validada</span>
+                                @else
+                                    <span class="badge badge-warning">Pendiente</span>
+                                @endif
+                            </td>
                             <td style="text-align: right;">
-                                <a href="{{ route('ventas.show', $venta) }}" class="btn btn-secondary btn-sm">
-                                    🧾 Ver Ticket
-                                </a>
+                                <div style="display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center;">
+                                    <a href="{{ route('ventas.show', $venta) }}" class="btn btn-secondary btn-sm" title="Ver Detalle">
+                                        🧾 Detalle
+                                    </a>
+
+                                    @if($venta->tieneTicket())
+                                        @can('verTicket', $venta)
+                                            <a href="{{ route('ventas.ticket', $venta) }}" target="_blank" class="btn btn-outline btn-sm" title="Ver Ticket Privado">
+                                                🔒 Ticket
+                                            </a>
+                                        @endcan
+                                    @endif
+
+                                    @can('validar', $venta)
+                                        @if(!$venta->estaValidada())
+                                            <form action="{{ route('ventas.validar', $venta) }}" method="POST" style="display: inline;">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary btn-sm" style="background: #059669; border-color: #059669;" title="Validar Venta">
+                                                    ✔ Validar
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @endforeach

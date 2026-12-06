@@ -18,6 +18,8 @@ class Venta extends Model
         'cliente_id',
         'fecha',
         'total',
+        'ticket',
+        'estado',
     ];
 
     protected function casts(): array
@@ -26,6 +28,22 @@ class Venta extends Model
             'fecha' => 'datetime',
             'total' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Determina si la venta ha sido validada por un gerente.
+     */
+    public function estaValidada(): bool
+    {
+        return strtolower($this->estado ?? '') === 'validada';
+    }
+
+    /**
+     * Determina si la venta cuenta con comprobante de pago/ticket.
+     */
+    public function tieneTicket(): bool
+    {
+        return !empty($this->ticket);
     }
 
     /**

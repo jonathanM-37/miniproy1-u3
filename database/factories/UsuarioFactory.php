@@ -26,18 +26,15 @@ class UsuarioFactory extends Factory
         $nombre = $this->faker->randomElement($nombres);
         $apellido = $this->faker->randomElement($apellidos);
 
-        $baseCorreo = strtolower(substr($nombre, 0, 1).$apellido);
-        $correo = $this->faker->unique()->randomElement([
-            $baseCorreo.'@tuxtla.tecnm.mx',
-            $baseCorreo.$this->faker->numberBetween(1, 999).'@tuxtla.tecnm.mx',
-        ]);
+        $baseCorreo = strtolower(substr($nombre, 0, 1) . $apellido);
+        $correo = $baseCorreo . $this->faker->unique()->numberBetween(1, 9999999) . '@tuxtla.tecnm.mx';
 
         return [
             'nombre' => $nombre,
             'apellidos' => $apellido,
             'correo' => $correo,
             'clave' => Hash::make('123'),
-            'rol' => $this->faker->randomElement(['cliente', 'gerente']),
+            'rol' => 'cliente',
         ];
     }
 
@@ -62,12 +59,30 @@ class UsuarioFactory extends Factory
     }
 
     /**
-     * Estado para usuario Cliente.
+     * Estado para usuario Cliente / Comprador.
      */
     public function cliente(): static
     {
         return $this->state(fn (array $attributes) => [
             'rol' => 'cliente',
+        ]);
+    }
+
+    /**
+     * Estado para usuario Comprador.
+     */
+    public function comprador(): static
+    {
+        return $this->cliente();
+    }
+
+    /**
+     * Estado para usuario Vendedor.
+     */
+    public function vendedor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'rol' => 'vendedor',
         ]);
     }
 }

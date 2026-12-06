@@ -45,7 +45,7 @@ class EcommerceChecklistTest extends TestCase
     }
 
     /**
-     * 4. Redirección de login por rol: Gerente.
+     * 4. Redirección de login por rol: Gerente (con flujo 2FA).
      */
     public function test_gerente_is_redirected_to_gerente_dashboard_on_login(): void
     {
@@ -59,12 +59,16 @@ class EcommerceChecklistTest extends TestCase
             'clave' => '123',
         ]);
 
+        $response->assertRedirect(route('2fa.show'));
+        $codigo = \App\Models\CodigoVerificacion::where('usuario_id', $gerente->id)->first();
+        $res2fa = $this->post(route('2fa.verify'), ['codigo' => $codigo->codigo]);
+
         $this->assertAuthenticatedAs($gerente);
-        $response->assertRedirect(route('gerente.dashboard'));
+        $res2fa->assertRedirect(route('gerente.dashboard'));
     }
 
     /**
-     * 5. Redirección de login por rol: Administrador.
+     * 5. Redirección de login por rol: Administrador (con flujo 2FA).
      */
     public function test_admin_is_redirected_to_admin_dashboard_on_login(): void
     {
@@ -78,12 +82,16 @@ class EcommerceChecklistTest extends TestCase
             'clave' => '123',
         ]);
 
+        $response->assertRedirect(route('2fa.show'));
+        $codigo = \App\Models\CodigoVerificacion::where('usuario_id', $admin->id)->first();
+        $res2fa = $this->post(route('2fa.verify'), ['codigo' => $codigo->codigo]);
+
         $this->assertAuthenticatedAs($admin);
-        $response->assertRedirect(route('admin.dashboard'));
+        $res2fa->assertRedirect(route('admin.dashboard'));
     }
 
     /**
-     * 6. Redirección de login por rol: Cliente.
+     * 6. Redirección de login por rol: Cliente (con flujo 2FA).
      */
     public function test_cliente_is_redirected_to_cliente_dashboard_on_login(): void
     {
@@ -97,8 +105,12 @@ class EcommerceChecklistTest extends TestCase
             'clave' => '123',
         ]);
 
+        $response->assertRedirect(route('2fa.show'));
+        $codigo = \App\Models\CodigoVerificacion::where('usuario_id', $cliente->id)->first();
+        $res2fa = $this->post(route('2fa.verify'), ['codigo' => $codigo->codigo]);
+
         $this->assertAuthenticatedAs($cliente);
-        $response->assertRedirect(route('cliente.dashboard'));
+        $res2fa->assertRedirect(route('cliente.dashboard'));
     }
 
     /**

@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ProductoController extends Controller
 {
@@ -41,11 +42,21 @@ class ProductoController extends Controller
 
     /**
      * Almacena un producto recién creado usando validación externa FormRequest.
+     * Almacena múltiples fotos en el disco público (Storage::disk('public')).
      * Registra el evento en bitácora productos.log.
      */
     public function store(StoreProductoRequest $request): RedirectResponse
     {
         $this->authorize('create', Producto::class);
+
+        $fotosRutas = [];
+        if ($request->hasFile('fotos')) {
+            foreach ($request->file('fotos') as $foto) {
+                // Requisito 2: Guardarse en disco público
+                $ruta = $foto->store('productos', 'public');
+                $fotosRutas[] = $ruta;
+            }
+        }
 
         $producto = Producto::create([
             'nombre' => $request->nombre,
@@ -53,6 +64,7 @@ class ProductoController extends Controller
             'precio' => $request->precio,
             'existencia' => $request->existencia,
             'usuario_id' => Auth::id(), // El vendedor es el usuario autenticado
+            'fotos' => $fotosRutas,
         ]);
 
         if ($request->has('categorias')) {
@@ -65,12 +77,13 @@ class ProductoController extends Controller
             'nombre' => $producto->nombre,
             'precio' => $producto->precio,
             'existencia' => $producto->existencia,
+            'total_fotos' => count($fotosRutas),
             'usuario_id' => Auth::id(),
             'ip' => $request->ip(),
         ]);
 
         return redirect()->route('productos.index')
-            ->with('success', 'Producto creado exitosamente con sus categorías.');
+            ->with('success', 'Producto creado exitosamente con sus fotos y categorías.');
     }
 
     /**
@@ -106,11 +119,21 @@ class ProductoController extends Controller
     {
         $this->authorize('update', $producto);
 
+        $fotosRutas = is_array($producto->fotos) ? $producto->fotos : [];
+        if ($request->hasFile('fotos')) {
+            foreach ($request->file('fotos') as $foto) {
+                // Requisito 2: Guardarse en disco público
+                $ruta = $foto->store('productos', 'public');
+                $fotosRutas[] = $ruta;
+            }
+        }
+
         $producto->update([
             'nombre' => $request->nombre,
             'descripcion' => $request->descripcion,
             'precio' => $request->precio,
             'existencia' => $request->existencia,
+            'fotos' => $fotosRutas,
         ]);
 
         if ($request->has('categorias')) {
@@ -123,6 +146,7 @@ class ProductoController extends Controller
             'nombre' => $producto->nombre,
             'precio' => $producto->precio,
             'existencia' => $producto->existencia,
+            'total_fotos' => count($fotosRutas),
             'usuario_id' => Auth::id(),
             'ip' => $request->ip(),
         ]);

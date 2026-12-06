@@ -21,9 +21,34 @@
             <span class="badge badge-info">ID #{{ $producto->id }}</span>
         </div>
 
-        <form action="{{ route('productos.update', $producto) }}" method="POST">
+        <form action="{{ route('productos.update', $producto) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
+
+            <!-- Fotos del Producto (Disco Público - Requisito 2) -->
+            <div class="form-group">
+                <label for="fotos" class="form-label">Fotografías del Producto (Múltiples imágenes - Disco Público)</label>
+                @if(is_array($producto->fotos) && count($producto->fotos) > 0)
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        @foreach($producto->fotos as $foto)
+                            <div style="position: relative; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;">
+                                <img src="{{ asset('storage/' . $foto) }}" alt="Foto producto" style="width: 80px; height: 80px; object-fit: cover;">
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+                <input type="file" name="fotos[]" id="fotos" multiple accept="image/*"
+                       class="form-control @error('fotos') is-invalid @enderror @error('fotos.*') is-invalid @enderror">
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+                    Selecciona nuevas fotos para agregar al catálogo del producto.
+                </p>
+                @error('fotos')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
+                @error('fotos.*')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
+            </div>
 
             <!-- Nombre -->
             <div class="form-group">

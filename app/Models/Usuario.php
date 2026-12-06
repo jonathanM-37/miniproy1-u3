@@ -70,11 +70,28 @@ class Usuario extends Authenticatable
     }
 
     /**
-     * Verifica si el usuario tiene rol de Cliente.
+     * Verifica si el usuario tiene rol de Cliente o Comprador.
      */
     public function esCliente(): bool
     {
-        return strtolower($this->rol) === 'cliente';
+        $rol = strtolower($this->rol);
+        return $rol === 'cliente' || $rol === 'comprador';
+    }
+
+    /**
+     * Verifica si el usuario tiene rol de Vendedor.
+     */
+    public function esVendedor(): bool
+    {
+        return strtolower($this->rol) === 'vendedor';
+    }
+
+    /**
+     * Relación: Códigos 2FA generados para este usuario.
+     */
+    public function codigosVerificacion(): HasMany
+    {
+        return $this->hasMany(CodigoVerificacion::class, 'usuario_id');
     }
 
     /**
@@ -84,7 +101,6 @@ class Usuario extends Authenticatable
     {
         return $this->hasMany(Producto::class, 'usuario_id');
     }
-
     /**
      * Relación: Ventas realizadas como cliente (compras).
      */
@@ -92,13 +108,29 @@ class Usuario extends Authenticatable
     {
         return $this->hasMany(Venta::class, 'cliente_id');
     }
-
     /**
      * Relación: Ventas realizadas como vendedor.
      */
     public function ventasComoVendedor(): HasMany
     {
         return $this->hasMany(Venta::class, 'vendedor_id');
+    }
+
+    /**
+     * Relación hasManyThrough obligatoria:
+     * Un usuario Vendedor puede acceder a las Ventas a través de sus Productos.
+     * Usuario -> Producto -> Venta
+     */
+    public function ventasDeMisProductos(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Venta::class,
+            Producto::class,
+            'usuario_id',   // Foreign key en productos
+            'producto_id',  // Foreign key en ventas
+            'id',           // Local key en usuarios
+            'id'            // Local key en productos
+        );
     }
 
     /**
