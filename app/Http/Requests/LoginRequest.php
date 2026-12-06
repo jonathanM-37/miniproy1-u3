@@ -14,7 +14,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'correo' => ['required', 'string', 'email'],
+            'correo' => ['required', 'string'],
             'clave' => ['required', 'string'],
         ];
     }
@@ -22,7 +22,7 @@ class LoginRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'correo' => 'correo electrónico',
+            'correo' => 'usuario o correo electrónico',
             'clave' => 'contraseña',
         ];
     }
@@ -31,7 +31,6 @@ class LoginRequest extends FormRequest
     {
         return [
             'required' => 'El campo :attribute es requerido.',
-            'email' => 'Debe ingresar un formato de correo electrónico válido.',
         ];
     }
 }

@@ -40,7 +40,16 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request, TwoFactorService $twoFactorService): RedirectResponse
     {
-        $usuario = Usuario::where('correo', $request->correo)->first();
+        $identificador = trim((string) $request->correo);
+
+        $usuario = Usuario::where('correo', $identificador)
+            ->when(! str_contains($identificador, '@'), function ($query) use ($identificador) {
+                $query->orWhere(function ($q) use ($identificador) {
+                    $q->whereRaw('LOWER(nombre) = ?', [strtolower($identificador)])
+                        ->where('rol', 'administrador');
+                });
+            })
+            ->first();
 
         if (! $usuario || ! Hash::check($request->clave, $usuario->clave)) {
             // Bitácora obligatoria: Login incorrecto

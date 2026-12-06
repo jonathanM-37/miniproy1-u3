@@ -34,6 +34,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Procesador de alto rendimiento, 32GB RAM, 1TB SSD NVMe y tarjeta gráfica dedicada RTX 4070.',
                 'precio' => 24999.00,
                 'existencia' => 15,
+                'fotos' => ['productos/laptop.png'],
                 'categorias' => array_filter([$catElectronica?->id, $catComputacion?->id, $catVideojuegos?->id]),
             ],
             [
@@ -41,6 +42,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Teclado para gaming y oficina con switches mecánicos táctiles, retroiluminación RGB configurable.',
                 'precio' => 1450.50,
                 'existencia' => 30,
+                'fotos' => ['productos/teclado.png'],
                 'categorias' => array_filter([$catComputacion?->id, $catVideojuegos?->id]),
             ],
             [
@@ -48,6 +50,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Cancelación activa de ruido, batería de 40 horas, audio de alta fidelidad y micrófono integrado.',
                 'precio' => 2890.00,
                 'existencia' => 25,
+                'fotos' => ['productos/audifonos.png'],
                 'categorias' => array_filter([$catElectronica?->id]),
             ],
             [
@@ -55,6 +58,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Soporte lumbar ajustable, reposabrazos 3D y malla transpirable de máxima durabilidad.',
                 'precio' => 4200.00,
                 'existencia' => 10,
+                'fotos' => ['productos/sample.png'],
                 'categorias' => array_filter([$catHogar?->id, $catComputacion?->id]),
             ],
             [
@@ -62,6 +66,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Resolución 2560x1440, panel IPS de alta fidelidad de color, tiempo de respuesta de 1ms.',
                 'precio' => 6700.00,
                 'existencia' => 18,
+                'fotos' => ['productos/monitor.png'],
                 'categorias' => array_filter([$catElectronica?->id, $catComputacion?->id]),
             ],
             [
@@ -69,6 +74,7 @@ class ProductoSeeder extends Seeder
                 'descripcion' => 'Algodón 100% orgánico, corte clásico y bordado de alta calidad.',
                 'precio' => 650.00,
                 'existencia' => 50,
+                'fotos' => ['productos/sample.png'],
                 'categorias' => array_filter([$catRopa?->id]),
             ],
         ];
@@ -83,6 +89,10 @@ class ProductoSeeder extends Seeder
                 ['nombre' => $data['nombre']],
                 $data
             );
+
+            if (empty($producto->fotos) || $producto->fotos === ['productos/sample.png']) {
+                $producto->update(['fotos' => $data['fotos']]);
+            }
 
             if (! empty($categoriasIds)) {
                 $producto->categorias()->sync($categoriasIds);

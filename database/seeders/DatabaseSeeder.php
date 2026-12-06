@@ -13,11 +13,12 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     * Cumple estrictamente con el Requisito 6 de Cambios.txt:
-     * - 100 usuarios en total:
-     *   * 70 compradores
-     *   * 30 vendedores
-     * - Cada vendedor: mínimo 3 productos
+     * Población configurada:
+     * - 1 administrador (usuario: admin, clave: nimda)
+     * - 2 gerentes
+     * - 6 vendedores
+     * - 10 compradores
+     * - Cada vendedor: mínimo 3 productos (solo productos con imagen real asignada)
      * - Cada producto: al menos 1 categoría
      * - Ventas registradas con comprobantes/tickets y estados
      */
@@ -27,29 +28,19 @@ class DatabaseSeeder extends Seeder
         $this->call(CategoriaSeeder::class);
         $categorias = Categoria::all();
 
-        // 2. Cuentas de Acceso Administrativo y Demo
-        $admin = Usuario::firstOrCreate(
+        // 2. 1 Administrador obligatorio (usuario: admin, clave: nimda)
+        Usuario::firstOrCreate(
             ['correo' => 'admin@tienda.com'],
             [
-                'nombre' => 'Administrador',
-                'apellidos' => 'General',
-                'clave' => Hash::make('123'),
+                'nombre' => 'admin',
+                'apellidos' => 'Administrador',
+                'clave' => Hash::make('nimda'),
                 'rol' => 'administrador',
             ]
         );
 
-        // Cuenta institucional de respaldo
+        // 3. 2 Gerentes obligatorios
         Usuario::firstOrCreate(
-            ['correo' => 'jlopez@tuxtla.tecnm.mx'],
-            [
-                'nombre' => 'Juan',
-                'apellidos' => 'Lopez',
-                'clave' => Hash::make('123'),
-                'rol' => 'administrador',
-            ]
-        );
-
-        $gerente = Usuario::firstOrCreate(
             ['correo' => 'gerente@tienda.com'],
             [
                 'nombre' => 'Gerente',
@@ -60,7 +51,7 @@ class DatabaseSeeder extends Seeder
         );
 
         Usuario::firstOrCreate(
-            ['correo' => 'msanchez@tuxtla.tecnm.mx'],
+            ['correo' => 'gerente2@tienda.com'],
             [
                 'nombre' => 'Mario',
                 'apellidos' => 'Sanchez',
@@ -69,7 +60,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Cuenta demo vendedor
+        // 4. 6 Vendedores obligatorios
         $vendedorDemo = Usuario::firstOrCreate(
             ['correo' => 'vendedor@tienda.com'],
             [
@@ -80,20 +71,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Cuenta demo cliente
-        $clienteDemo = Usuario::firstOrCreate(
-            ['correo' => 'cliente@tienda.com'],
-            [
-                'nombre' => 'Maria',
-                'apellidos' => 'Compradora',
-                'clave' => Hash::make('123'),
-                'rol' => 'cliente',
-            ]
-        );
-
-        // 3. Crear los 30 Vendedores obligatorios
         $vendedores = collect([$vendedorDemo]);
-        $totalVendedoresNecesarios = 30 - $vendedores->count();
+        $totalVendedoresNecesarios = 6 - $vendedores->count();
 
         for ($i = 1; $i <= $totalVendedoresNecesarios; $i++) {
             $vendedor = Usuario::firstOrCreate(
@@ -108,9 +87,19 @@ class DatabaseSeeder extends Seeder
             $vendedores->push($vendedor);
         }
 
-        // 4. Crear los 70 Compradores obligatorios
+        // 5. 10 Compradores obligatorios
+        $clienteDemo = Usuario::firstOrCreate(
+            ['correo' => 'cliente@tienda.com'],
+            [
+                'nombre' => 'Maria',
+                'apellidos' => 'Compradora',
+                'clave' => Hash::make('123'),
+                'rol' => 'cliente',
+            ]
+        );
+
         $compradores = collect([$clienteDemo]);
-        $totalCompradoresNecesarios = 70 - $compradores->count();
+        $totalCompradoresNecesarios = 10 - $compradores->count();
 
         for ($i = 1; $i <= $totalCompradoresNecesarios; $i++) {
             $comprador = Usuario::firstOrCreate(
@@ -125,35 +114,30 @@ class DatabaseSeeder extends Seeder
             $compradores->push($comprador);
         }
 
-        // 5. Para cada vendedor: mínimo 3 productos, cada uno con al menos 1 categoría
-        $catalogoNombres = [
-            'Laptop Gamer Pro', 'Teclado Mecánico RGB', 'Mouse Inalámbrico Ultra',
-            'Monitor Curvo 27"', 'Auriculares Noise Cancelling', 'Silla Ergonómica Pro',
-            'Smartwatch Deportivo', 'Tablet HD 10 Pulgadas', 'Cámara Web Full HD 1080p',
-            'Micrófono Condensador USB', 'Disco Duro Externo 2TB', 'Memoria RAM 16GB DDR5',
-            'Altavoces Bluetooth Hi-Fi', 'Mochila Antirrobo Ejecutiva', 'Power Bank 20000mAh',
-            'Hub USB-C Multipuerto', 'Lámpara de Escritorio LED', 'Gafas de Realidad Virtual',
-            'Impresora Multifuncional', 'Router Wi-Fi 6 Mesh', 'Soporte de Aluminio para Laptop',
-            'Gabinete ATX Cristal Templado', 'Fuente de Poder 750W Gold', 'Mousepad XXL Gaming',
+        // 6. Catálogo curado: cada vendedor tiene 3 productos (18 total), cada uno con su imagen real correspondiente
+        $catalogoProductos = [
+            ['nombre' => 'Teclado Mecánico RGB', 'imagen' => 'productos/teclado.png'],
+            ['nombre' => 'Mouse Inalámbrico Ultra', 'imagen' => 'productos/mouse.png'],
+            ['nombre' => 'Monitor Curvo 27"', 'imagen' => 'productos/monitor.png'],
+            ['nombre' => 'Auriculares Noise Cancelling', 'imagen' => 'productos/audifonos.png'],
+            ['nombre' => 'Smartwatch Deportivo', 'imagen' => 'productos/smartwatch.png'],
+            ['nombre' => 'Altavoces Bluetooth Hi-Fi', 'imagen' => 'productos/bocinas.png'],
+            ['nombre' => 'Lámpara de Escritorio LED', 'imagen' => 'productos/lampara-escritorio.png'],
+            ['nombre' => 'Router Wi-Fi 6 Mesh', 'imagen' => 'productos/router-wifi.png'],
+            ['nombre' => 'Laptop Gamer Pro', 'imagen' => 'productos/laptop.png'],
         ];
 
         $todosLosProductos = collect();
 
-        $imagenesCatalogo = [
-            'productos/sample.png',
-            'productos/laptop.png',
-            'productos/mouse.png',
-            'productos/monitor.png',
-        ];
-
         foreach ($vendedores as $vIdx => $vendedor) {
-            // Cada vendedor tiene al menos 3 productos (Requisito 6)
+            // Cada vendedor tiene mínimo 3 productos
             $productosParaVendedor = 3;
 
-            for ($p = 1; $p <= $productosParaVendedor; $p++) {
-                $nombreBase = $catalogoNombres[($vIdx * 3 + $p) % count($catalogoNombres)];
-                $nombreProducto = "{$nombreBase} (Mod. " . ($vIdx + 1) . "-{$p})";
-                $fotoAsignada = $imagenesCatalogo[($vIdx * 3 + $p) % count($imagenesCatalogo)];
+            for ($p = 0; $p < $productosParaVendedor; $p++) {
+                $item = $catalogoProductos[($vIdx * $productosParaVendedor + $p) % count($catalogoProductos)];
+                $nombreBase = $item['nombre'];
+                $nombreProducto = "{$nombreBase} (Mod. " . ($vIdx + 1) . '-' . ($p + 1) . ')';
+                $fotoAsignada = $item['imagen'];
 
                 $producto = Producto::firstOrCreate(
                     ['nombre' => $nombreProducto],
@@ -166,7 +150,11 @@ class DatabaseSeeder extends Seeder
                     ]
                 );
 
-                // Requisito 6: Cada producto asociado a al menos 1 categoría
+                if ($producto->fotos !== [$fotoAsignada]) {
+                    $producto->update(['fotos' => [$fotoAsignada]]);
+                }
+
+                // Cada producto asociado a al menos 1 categoría
                 if ($producto->categorias()->count() === 0 && $categorias->isNotEmpty()) {
                     $numCategorias = rand(1, min(2, $categorias->count()));
                     $categoriasRandom = $categorias->random($numCategorias)->pluck('id')->toArray();
@@ -177,10 +165,9 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 6. Generar Ventas para poblar analíticas del Dashboard (Requisito 5)
-        // Generar 80 ventas distribuidas entre compradores y productos
-        if (Venta::count() < 50 && $todosLosProductos->isNotEmpty()) {
-            foreach ($compradores->take(40) as $comprador) {
+        // 7. Generar Ventas para poblar analíticas del Dashboard
+        if (Venta::count() < 15 && $todosLosProductos->isNotEmpty()) {
+            foreach ($compradores as $comprador) {
                 $cantVentas = rand(1, 3);
                 for ($v = 0; $v < $cantVentas; $v++) {
                     $producto = $todosLosProductos->random();

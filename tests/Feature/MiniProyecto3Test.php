@@ -329,22 +329,30 @@ class MiniProyecto3Test extends TestCase
 
     /**
      * 6️⃣ Poblamiento de Datos (Seeder):
-     * - 100 usuarios (mínimo 70 compradores y 30 vendedores).
-     * - Cada vendedor: mínimo 3 productos.
-     * - Cada producto: al menos 1 categoría.
+     * - 1 administrador (usuario admin, clave nimda)
+     * - 2 gerentes
+     * - 6 vendedores (cada uno con mínimo 3 productos)
+     * - 10 compradores
+     * - Cada producto: al menos 1 categoría y foto asignada
      */
     public function test_database_seeder_meets_population_requirements(): void
     {
         $this->seed(DatabaseSeeder::class);
 
-        $totalUsuarios = Usuario::count();
+        $totalAdmins = Usuario::where('rol', 'administrador')->count();
+        $totalGerentes = Usuario::where('rol', 'gerente')->count();
         $totalVendedores = Usuario::where('rol', 'vendedor')->count();
         $totalCompradores = Usuario::whereIn('rol', ['cliente', 'comprador'])->count();
 
-        // Mínimo 100 usuarios en total
-        $this->assertGreaterThanOrEqual(100, $totalUsuarios);
-        $this->assertGreaterThanOrEqual(30, $totalVendedores);
-        $this->assertGreaterThanOrEqual(70, $totalCompradores);
+        $this->assertSame(1, $totalAdmins);
+        $this->assertSame(2, $totalGerentes);
+        $this->assertSame(6, $totalVendedores);
+        $this->assertSame(10, $totalCompradores);
+        $this->assertSame(19, Usuario::count());
+
+        $admin = Usuario::where('rol', 'administrador')->first();
+        $this->assertSame('admin', $admin->nombre);
+        $this->assertTrue(Hash::check('nimda', $admin->clave));
 
         // Cada vendedor tiene al menos 3 productos
         $vendedores = Usuario::where('rol', 'vendedor')->get();
@@ -352,11 +360,41 @@ class MiniProyecto3Test extends TestCase
             $this->assertGreaterThanOrEqual(3, $vendedor->productos()->count());
         }
 
-        // Cada producto tiene al menos 1 categoría
+        // Cada producto tiene al menos 1 categoría y su imagen asignada
         $productos = Producto::all();
-        $this->assertNotEmpty($productos);
+        $this->assertCount(18, $productos);
         foreach ($productos as $prod) {
             $this->assertGreaterThanOrEqual(1, $prod->categorias()->count());
+            $this->assertNotEmpty($prod->fotos);
+            $this->assertNotSame(['productos/sample.png'], $prod->fotos);
         }
+    }
+
+    /**
+     * Login de administrador usando usuario "admin" y contraseña "nimda"
+     */
+    public function test_admin_can_login_with_username_admin_and_password_nimda(): void
+    {
+        Mail::fake();
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->post(route('login.post'), [
+            'correo' => 'admin',
+            'clave' => 'nimda',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect(route('2fa.show'));
+
+        $admin = Usuario::where('rol', 'administrador')->first();
+        $codigoDB = CodigoVerificacion::where('usuario_id', $admin->id)->first();
+        $this->assertNotNull($codigoDB);
+
+        $resVerify = $this->post(route('2fa.verify'), [
+            'codigo' => $codigoDB->codigo,
+        ]);
+
+        $this->assertAuthenticatedAs($admin);
+        $resVerify->assertRedirect(route('admin.dashboard'));
     }
 }

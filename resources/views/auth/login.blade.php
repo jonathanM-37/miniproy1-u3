@@ -11,21 +11,24 @@
             <p class="auth-subtitle">Sistema E-Commerce con Autenticación Manual y Control de Acceso</p>
         </div>
 
-        <!-- Credenciales Rápidas de Prueba para la Evaluación TecNM -->
+        <!-- Credenciales Rápidas de Prueba -->
         <div class="quick-credentials">
             <div class="quick-credentials-title">⚡ Clic para Autocompletar Cuenta del Sistema:</div>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                <button type="button" class="quick-btn" onclick="fillLogin('jlopez@tuxtla.tecnm.mx', '123')">
-                    👑 Administrador (Juan)
+                <button type="button" class="quick-btn" onclick="fillLogin('admin', 'nimda')">
+                    👑 Administrador (admin / nimda)
                 </button>
-                <button type="button" class="quick-btn" onclick="fillLogin('msanchez@tuxtla.tecnm.mx', '123')">
-                    👔 Gerente (Mario)
+                <button type="button" class="quick-btn" onclick="fillLogin('gerente@tienda.com', '123')">
+                    👔 Gerente (gerente@tienda.com)
                 </button>
-                <button type="button" class="quick-btn" onclick="fillLogin('mhernandez@tuxtla.tecnm.mx', '123')">
-                    🛒 Cliente (Maria)
+                <button type="button" class="quick-btn" onclick="fillLogin('gerente2@tienda.com', '123')">
+                    👔 Gerente 2 (gerente2@tienda.com)
                 </button>
-                <button type="button" class="quick-btn" onclick="fillLogin('pmartinez@tuxtla.tecnm.mx', '123')">
-                    🛒 Cliente (Pedro)
+                <button type="button" class="quick-btn" onclick="fillLogin('vendedor@tienda.com', '123')">
+                    💼 Vendedor (vendedor@tienda.com)
+                </button>
+                <button type="button" class="quick-btn" onclick="fillLogin('cliente@tienda.com', '123')">
+                    🛒 Cliente (cliente@tienda.com)
                 </button>
             </div>
         </div>
@@ -34,11 +37,11 @@
             @csrf
 
             <div class="form-group">
-                <label for="correo" class="form-label">Correo Institucional / Electrónico <span class="required">*</span></label>
-                <input type="email" name="correo" id="correo" 
+                <label for="correo" class="form-label">Usuario o Correo Electrónico <span class="required">*</span></label>
+                <input type="text" name="correo" id="correo" 
                        class="form-control @error('correo') is-invalid @enderror"
                        value="{{ old('correo', request()->query('correo')) }}" 
-                       required autofocus placeholder="ej. jlopez@tuxtla.tecnm.mx">
+                       required autofocus placeholder="ej. admin o cliente@tienda.com">
                 @error('correo')
                     <div class="form-feedback-error">{{ $message }}</div>
                 @enderror
@@ -47,7 +50,7 @@
             <div class="form-group">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                     <label for="clave" class="form-label" style="margin-bottom: 0;">Contraseña (Clave) <span class="required">*</span></label>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Por defecto: 123</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Admin: nimda | Otros: 123</span>
                 </div>
                 <input type="password" name="clave" id="clave" 
                        class="form-control @error('clave') is-invalid @enderror"
