@@ -7,106 +7,95 @@
     <section class="hero">
         <div class="container">
             <span class="badge badge-info" style="margin-bottom: 1rem; font-size: 0.8rem;">
-                🚀 Primera Entrega • Sistema de E-Commerce Multi-Rol
+                🚀 Mini Proyecto 2 &bull; Relaciones, Control de Acceso por Roles y Bitácoras
             </span>
             <h1 class="hero-title">
-                Tu tienda digital favorita con<br>
+                Comercio Digital con<br>
                 <span style="background: linear-gradient(135deg, #4f46e5, #9333ea); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                    experiencia moderna y segura
+                    Arquitectura Limpia en Laravel
                 </span>
             </h1>
             <p class="hero-subtitle">
-                Accede a nuestro catálogo exclusivo, administra operaciones de despacho o gestiona usuarios y ventas según tu nivel de acceso asignado.
+                Sistema E-Commerce con relaciones Eloquent reales, control de acceso mediante Policies y Gates, validaciones con FormRequest y registro de eventos en bitácoras estructuradas.
             </p>
             <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                @guest
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
-                        🔑 Iniciar Sesión
-                    </a>
-                    <a href="{{ route('register') }}" class="btn btn-secondary btn-lg">
-                        ✨ Crear Cuenta Nueva
-                    </a>
-                @else
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary btn-lg">
-                        📊 Ir a mi Dashboard ({{ Auth::user()->role_label }})
-                    </a>
-                    @if(Auth::user()->isGerente())
-                        <a href="{{ route('usuarios.index') }}" class="btn btn-secondary btn-lg">
-                            👥 Administrar Usuarios (CRUD)
-                        </a>
-                    @endif
-                @endguest
+                <a href="{{ route('productos.index') }}" class="btn btn-primary btn-lg">
+                    📦 Ver Catálogo Completo
+                </a>
+                <a href="{{ route('categorias.index') }}" class="btn btn-secondary btn-lg">
+                    🏷️ Explorar Categorías
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Tarjetas de Acceso Rápido para Pruebas / Demostración -->
+    <!-- Tarjetas de Acceso Rápido para Pruebas / Demostración TecNM -->
     <section style="padding: 3rem 0; background: white; border-bottom: 1px solid var(--border-color);">
         <div class="container">
             <div style="text-align: center; margin-bottom: 2rem;">
-                <span class="badge badge-warning" style="margin-bottom: 0.5rem;">Cuentas Pre-configuradas</span>
+                <span class="badge badge-warning" style="margin-bottom: 0.5rem;">Cuentas Oficiales del Sistema (TecNM Tuxtla)</span>
                 <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
                     Acceso Rápido por Rol para Evaluación
                 </h2>
                 <p style="color: var(--text-muted); max-width: 650px; margin: 0.35rem auto 0;">
-                    El sistema incluye tres perfiles listos para probar la redirección y permisos solicitados en la lista de verificación:
+                    El sistema cuenta con usuarios precargados mediante <code>UsuarioSeeder</code> con contraseña <code>123</code> para demostrar el cumplimiento de las políticas de acceso:
                 </p>
             </div>
 
             <div class="grid grid-cols-3">
-                <!-- Gerente Card -->
-                <div class="card" style="border-top: 4px solid #db2777;">
+                <!-- Administrador Card -->
+                <div class="card" style="border-top: 4px solid #b45309;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <span class="badge badge-gerente">Nivel: Gerente</span>
-                        <span style="font-size: 1.5rem;">👔</span>
+                        <span class="badge badge-administrador">Administrador</span>
+                        <span style="font-size: 1.5rem;">👑</span>
                     </div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Administrador / Gerente</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Juan Lopez</h3>
                     <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
-                        Acceso a métricas globales, analíticas de ventas y al <strong>CRUD completo de Usuarios</strong>.
+                        Permisos totales: Crear, editar y eliminar cualquier usuario, administrar categorías y productos.
                     </p>
                     <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-family: monospace; margin-bottom: 1rem;">
-                        <div><strong>Correo:</strong> admin@tienda.com</div>
-                        <div><strong>Clave:</strong> password</div>
+                        <div><strong>Correo:</strong> jlopez@tuxtla.tecnm.mx</div>
+                        <div><strong>Clave:</strong> 123</div>
                     </div>
-                    <a href="{{ route('login') }}?email=admin@tienda.com" class="btn btn-secondary btn-sm btn-block">
-                        Probar como Gerente
+                    <a href="{{ route('login') }}?correo=jlopez@tuxtla.tecnm.mx" class="btn btn-secondary btn-sm btn-block">
+                        Probar como Administrador
                     </a>
                 </div>
 
-                <!-- Empleado Card -->
-                <div class="card" style="border-top: 4px solid #2563eb;">
+                <!-- Gerente Card -->
+                <div class="card" style="border-top: 4px solid #db2777;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <span class="badge badge-empleado">Nivel: Empleado</span>
-                        <span style="font-size: 1.5rem;">📦</span>
+                        <span class="badge badge-gerente">Gerente</span>
+                        <span style="font-size: 1.5rem;">👔</span>
                     </div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Personal Operativo</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Mario Sanchez</h3>
                     <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
-                        Dashboard exclusivo para preparación de despachos, control de inventario y alertas de stock bajo.
+                        Vendedor y supervisor: Puede editar clientes (no gerentes ni admins), publicar y gestionar productos.
                     </p>
                     <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-family: monospace; margin-bottom: 1rem;">
-                        <div><strong>Correo:</strong> empleado@tienda.com</div>
-                        <div><strong>Clave:</strong> password</div>
+                        <div><strong>Correo:</strong> msanchez@tuxtla.tecnm.mx</div>
+                        <div><strong>Clave:</strong> 123</div>
                     </div>
-                    <a href="{{ route('login') }}?email=empleado@tienda.com" class="btn btn-secondary btn-sm btn-block">
-                        Probar como Empleado
+                    <a href="{{ route('login') }}?correo=msanchez@tuxtla.tecnm.mx" class="btn btn-secondary btn-sm btn-block">
+                        Probar como Gerente
                     </a>
                 </div>
 
                 <!-- Cliente Card -->
                 <div class="card" style="border-top: 4px solid #059669;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <span class="badge badge-cliente">Nivel: Cliente</span>
+                        <span class="badge badge-cliente">Cliente</span>
                         <span style="font-size: 1.5rem;">🛒</span>
                     </div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Comprador / Cliente</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Maria Hernandez</h3>
                     <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
-                        Dashboard de cliente para compras, seguimiento de pedidos, cupones promocionales y perfil.
+                        Comprador final: Ver productos y realizar compras. Acceso denegado si intenta editar productos.
                     </p>
                     <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-family: monospace; margin-bottom: 1rem;">
-                        <div><strong>Correo:</strong> cliente@tienda.com</div>
-                        <div><strong>Clave:</strong> password</div>
+                        <div><strong>Correo:</strong> mhernandez@tuxtla.tecnm.mx</div>
+                        <div><strong>Clave:</strong> 123</div>
                     </div>
-                    <a href="{{ route('login') }}?email=cliente@tienda.com" class="btn btn-secondary btn-sm btn-block">
+                    <a href="{{ route('login') }}?correo=mhernandez@tuxtla.tecnm.mx" class="btn btn-secondary btn-sm btn-block">
                         Probar como Cliente
                     </a>
                 </div>
@@ -114,104 +103,86 @@
         </div>
     </section>
 
-    <!-- Catálogo Destacado de Productos -->
+    <!-- Categorías Destacadas -->
+    @if(isset($categorias) && $categorias->isNotEmpty())
+    <section style="padding: 3rem 0; background: var(--bg-page);">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <span class="badge badge-categoria" style="margin-bottom: 0.5rem;">Relación N a N</span>
+                <h2 style="font-size: 1.6rem; font-weight: 800;">Categorías del Catálogo</h2>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+                @foreach($categorias as $cat)
+                    <a href="{{ route('categorias.show', $cat) }}" class="card" style="padding: 0.75rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-weight: 700; color: var(--text-main);">🏷️ {{ $cat->nombre }}</span>
+                        <span class="badge badge-info" style="font-size: 0.75rem;">{{ $cat->productos_count }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
+
+    <!-- Catálogo de Productos Reales -->
     <section style="padding: 4rem 0;">
         <div class="container">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <span class="badge badge-info" style="margin-bottom: 0.5rem;">Catálogo 2026</span>
-                    <h2 style="font-size: 1.85rem; font-weight: 800;">Productos Destacados</h2>
-                    <p style="color: var(--text-muted);">Los artículos más valorados por nuestros clientes este mes</p>
+                    <span class="badge badge-info" style="margin-bottom: 0.5rem;">Inventario Activo</span>
+                    <h2 style="font-size: 1.85rem; font-weight: 800;">Productos en Existencia</h2>
+                    <p style="color: var(--text-muted);">Artículos disponibles con asignación de vendedor y categorías</p>
                 </div>
-                <a href="{{ route('contacto') }}" class="btn btn-outline btn-sm">
-                    Consultar Catálogo Mayorista
+                <a href="{{ route('productos.index') }}" class="btn btn-primary btn-sm">
+                    Ver Catálogo Completo &rarr;
                 </a>
             </div>
 
             <div class="grid grid-cols-4">
-                <!-- Producto 1 -->
-                <div class="card" style="padding: 1.25rem;">
-                    <div style="background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-radius: var(--radius-md); height: 170px; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1rem;">
-                        💻
-                    </div>
-                    <span class="badge badge-cliente" style="margin-bottom: 0.5rem; font-size: 0.7rem;">En Stock</span>
-                    <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Laptop Ultra Slim Pro 15"</h4>
-                    <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.75rem;">Intel Core i7, 16GB RAM, 512GB SSD NVMe</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">$18,499</span>
-                        <button class="btn btn-primary btn-sm" onclick="alert('Inicia sesión o revisa tu dashboard de cliente para comprar.')">Comprar</button>
-                    </div>
-                </div>
+                @forelse($productos as $prod)
+                    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 1.25rem;">
+                        <div>
+                            <div style="display: flex; gap: 0.25rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                                @foreach($prod->categorias->take(2) as $c)
+                                    <span class="badge badge-categoria" style="font-size: 0.65rem;">{{ $c->nombre }}</span>
+                                @endforeach
+                            </div>
 
-                <!-- Producto 2 -->
-                <div class="card" style="padding: 1.25rem;">
-                    <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: var(--radius-md); height: 170px; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1rem;">
-                        🎧
-                    </div>
-                    <span class="badge badge-cliente" style="margin-bottom: 0.5rem; font-size: 0.7rem;">Más Vendido</span>
-                    <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Auriculares Noise Cancelling</h4>
-                    <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.75rem;">Audio Hi-Res, 40h de batería, Bluetooth 5.3</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">$2,399</span>
-                        <button class="btn btn-primary btn-sm" onclick="alert('Inicia sesión o revisa tu dashboard de cliente para comprar.')">Comprar</button>
-                    </div>
-                </div>
+                            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
+                                <a href="{{ route('productos.show', $prod) }}" style="color: inherit; text-decoration: none;">
+                                    {{ $prod->nombre }}
+                                </a>
+                            </h4>
 
-                <!-- Producto 3 -->
-                <div class="card" style="padding: 1.25rem;">
-                    <div style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); border-radius: var(--radius-md); height: 170px; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1rem;">
-                        ⌨️
-                    </div>
-                    <span class="badge badge-cliente" style="margin-bottom: 0.5rem; font-size: 0.7rem;">En Stock</span>
-                    <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Teclado Mecánico RGB Pro</h4>
-                    <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.75rem;">Switches ópticos rojos, conexión inalámbrica</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">$1,599</span>
-                        <button class="btn btn-primary btn-sm" onclick="alert('Inicia sesión o revisa tu dashboard de cliente para comprar.')">Comprar</button>
-                    </div>
-                </div>
+                            <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                {{ $prod->descripcion }}
+                            </p>
 
-                <!-- Producto 4 -->
-                <div class="card" style="padding: 1.25rem;">
-                    <div style="background: linear-gradient(135deg, #fce7f3, #fbcfe8); border-radius: var(--radius-md); height: 170px; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1rem;">
-                        ⌚
-                    </div>
-                    <span class="badge badge-warning" style="margin-bottom: 0.5rem; font-size: 0.7rem;">Pocas Unidades</span>
-                    <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Smartwatch Health Tracker V4</h4>
-                    <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.75rem;">Monitor SpO2, GPS integrado, sumergible 50m</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">$3,150</span>
-                        <button class="btn btn-primary btn-sm" onclick="alert('Inicia sesión o revisa tu dashboard de cliente para comprar.')">Comprar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                                👤 Vendedor: <strong>{{ $prod->usuario->nombre_completo ?? 'N/D' }}</strong>
+                            </div>
+                        </div>
 
-    <!-- Beneficios Corporativos -->
-    <section style="background: white; padding: 4rem 0; border-top: 1px solid var(--border-color);">
-        <div class="container">
-            <div class="grid grid-cols-4">
-                <div style="text-align: center; padding: 1rem;">
-                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🚚</div>
-                    <h4 style="font-weight: 700; margin-bottom: 0.3rem;">Envíos Exprés</h4>
-                    <p style="color: var(--text-muted); font-size: 0.875rem;">Entregas en 24 a 48 horas en todo el territorio nacional.</p>
-                </div>
-                <div style="text-align: center; padding: 1rem;">
-                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🔒</div>
-                    <h4 style="font-weight: 700; margin-bottom: 0.3rem;">Pagos 100% Seguros</h4>
-                    <p style="color: var(--text-muted); font-size: 0.875rem;">Cifrado bancario SSL de 256 bits y antifraude activo.</p>
-                </div>
-                <div style="text-align: center; padding: 1rem;">
-                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🔄</div>
-                    <h4 style="font-weight: 700; margin-bottom: 0.3rem;">Garantía de 30 Días</h4>
-                    <p style="color: var(--text-muted); font-size: 0.875rem;">Devoluciones sin complicaciones ni costos adicionales.</p>
-                </div>
-                <div style="text-align: center; padding: 1rem;">
-                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">💬</div>
-                    <h4 style="font-weight: 700; margin-bottom: 0.3rem;">Soporte Técnico 24/7</h4>
-                    <p style="color: var(--text-muted); font-size: 0.875rem;">Equipo humano listo para resolver cualquier duda.</p>
-                </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
+                                <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">
+                                    ${{ number_format($prod->precio, 2) }}
+                                </span>
+                                <span class="badge {{ $prod->existencia > 0 ? 'badge-success' : 'badge-danger' }}" style="font-size: 0.7rem;">
+                                    {{ $prod->existencia }} disp.
+                                </span>
+                            </div>
+
+                            <a href="{{ route('productos.show', $prod) }}" class="btn btn-secondary btn-block btn-sm">
+                                Ver Detalle
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div style="grid-column: span 4; text-align: center; padding: 3rem;">
+                        <p style="color: var(--text-muted);">Pronto añadiremos productos al catálogo.</p>
+                    </div>
+                @endforelse
             </div>
         </div>
     </section>

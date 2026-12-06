@@ -7,8 +7,8 @@
     <div class="auth-box">
         <div class="auth-header">
             <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📝</div>
-            <h1 class="auth-title">Crear Cuenta Nueva</h1>
-            <p class="auth-subtitle">Regístrate para comprar en TiendaOnline y acceder a tu panel de cliente</p>
+            <h1 class="auth-title">Crear Cuenta de Cliente</h1>
+            <p class="auth-subtitle">Regístrate para comprar en TiendaOnline y acceder a tu panel de compras</p>
         </div>
 
         <form action="{{ route('register.post') }}" method="POST">
@@ -17,74 +17,61 @@
             <div class="grid grid-cols-2">
                 <!-- Nombre -->
                 <div class="form-group">
-                    <label for="name" class="form-label">Nombre Completo <span class="required">*</span></label>
-                    <input type="text" name="name" id="name" 
-                           class="form-control @error('name') is-invalid @enderror"
-                           value="{{ old('name') }}" required autofocus placeholder="Ej. Ana Gómez Martínez">
-                    @error('name')
+                    <label for="nombre" class="form-label">Nombre(s) <span class="required">*</span></label>
+                    <input type="text" name="nombre" id="nombre" 
+                           class="form-control @error('nombre') is-invalid @enderror"
+                           value="{{ old('nombre') }}" required autofocus placeholder="Ej. Maria">
+                    @error('nombre')
                         <div class="form-feedback-error">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <!-- Correo Electrónico -->
+                <!-- Apellidos -->
                 <div class="form-group">
-                    <label for="email" class="form-label">Correo Electrónico <span class="required">*</span></label>
-                    <input type="email" name="email" id="email" 
-                           class="form-control @error('email') is-invalid @enderror"
-                           value="{{ old('email') }}" required placeholder="ana.gomez@email.com">
-                    @error('email')
-                        <div class="form-feedback-error">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2">
-                <!-- Teléfono -->
-                <div class="form-group">
-                    <label for="phone" class="form-label">Teléfono de Contacto (Opcional)</label>
-                    <input type="text" name="phone" id="phone" 
-                           class="form-control @error('phone') is-invalid @enderror"
-                           value="{{ old('phone') }}" placeholder="+52 55 1234 5678">
-                    @error('phone')
-                        <div class="form-feedback-error">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <!-- Dirección -->
-                <div class="form-group">
-                    <label for="address" class="form-label">Dirección de Entrega (Opcional)</label>
-                    <input type="text" name="address" id="address" 
-                           class="form-control @error('address') is-invalid @enderror"
-                           value="{{ old('address') }}" placeholder="Calle, número, colonia, CP">
-                    @error('address')
+                    <label for="apellidos" class="form-label">Apellidos <span class="required">*</span></label>
+                    <input type="text" name="apellidos" id="apellidos" 
+                           class="form-control @error('apellidos') is-invalid @enderror"
+                           value="{{ old('apellidos') }}" required placeholder="Ej. Hernandez">
+                    @error('apellidos')
                         <div class="form-feedback-error">{{ $message }}</div>
                     @enderror
                 </div>
             </div>
 
+            <!-- Correo Electrónico -->
+            <div class="form-group">
+                <label for="correo" class="form-label">Correo Institucional / Electrónico <span class="required">*</span></label>
+                <input type="email" name="correo" id="correo" 
+                       class="form-control @error('correo') is-invalid @enderror"
+                       value="{{ old('correo') }}" required placeholder="ej. mhernandez@tuxtla.tecnm.mx">
+                @error('correo')
+                    <div class="form-feedback-error">{{ $message }}</div>
+                @enderror
+            </div>
+
             <div class="grid grid-cols-2">
-                <!-- Contraseña -->
+                <!-- Contraseña (Clave) -->
                 <div class="form-group">
-                    <label for="password" class="form-label">Contraseña <span class="required">*</span></label>
-                    <input type="password" name="password" id="password" 
-                           class="form-control @error('password') is-invalid @enderror"
-                           required placeholder="Mínimo 6 caracteres">
-                    <div class="form-hint">Mínimo 6 caracteres alfanuméricos</div>
-                    @error('password')
+                    <label for="clave" class="form-label">Contraseña <span class="required">*</span></label>
+                    <input type="password" name="clave" id="clave" 
+                           class="form-control @error('clave') is-invalid @enderror"
+                           required placeholder="Mínimo 3 caracteres">
+                    <div class="form-hint" style="font-size: 0.8rem; color: var(--text-muted);">Mínimo 3 caracteres</div>
+                    @error('clave')
                         <div class="form-feedback-error">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <!-- Confirmar Contraseña -->
                 <div class="form-group">
-                    <label for="password_confirmation" class="form-label">Confirmar Contraseña <span class="required">*</span></label>
-                    <input type="password" name="password_confirmation" id="password_confirmation" 
+                    <label for="clave_confirmation" class="form-label">Confirmar Contraseña <span class="required">*</span></label>
+                    <input type="password" name="clave_confirmation" id="clave_confirmation" 
                            class="form-control" required placeholder="Repite la contraseña">
                 </div>
             </div>
 
             <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-                🛡️ <strong>Nivel de acceso asignado:</strong> Al registrarte en esta sección obtendrás automáticamente una cuenta de <strong>Cliente</strong> con acceso directo al catálogo, seguimiento de pedidos y ofertas exclusivas.
+                🛡️ <strong>Rol asignado automáticamente:</strong> Cliente (permitido para ver productos y realizar compras).
             </div>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg">

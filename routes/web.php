@@ -1,23 +1,22 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VentaController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - TiendaOnline E-Commerce
+| Web Routes - E-Commerce Mini Proyecto 2
 |--------------------------------------------------------------------------
-| Aquí se registran todas las rutas web para la aplicación.
-| Cumple con los requerimientos de la Lista de Verificación:
-| - Página principal del sitio
-| - Navegación de usuario anónimo (estáticas: Quiénes somos, Ubicación, Misión/Visión, Contacto)
-| - Formulario y verificación de login
-| - Formulario y registro de usuarios
-| - Dashboards específicos según nivel de acceso (Cliente, Empleado, Gerente)
-| - CRUD de Usuarios (Listado, Creación, Edición y Eliminación)
+| - Control de acceso por roles (Administrador, Gerente, Cliente)
+| - CRUD completo para: Productos, Categorías, Ventas y Usuarios
+| - Políticas y Gates de autorización en controllers y FormRequests
+| - Bitácoras estructuradas en Log (autenticacion, productos, ventas)
 |--------------------------------------------------------------------------
 */
 
@@ -49,37 +48,42 @@ Route::middleware('auth')->group(function () {
     // Cerrar sesión
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Enrutador inteligente de Dashboard general hacia el rol correspondiente
+    // Enrutador inteligente de Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // ------------------------------------------
-    // DASHBOARD: CLIENTE
-    // ------------------------------------------
-    Route::middleware('role:cliente,gerente')->group(function () {
-        Route::get('/cliente/dashboard', [DashboardController::class, 'cliente'])->name('cliente.dashboard');
-    });
+    // Dashboards por rol
+    Route::get('/admin/dashboard', [DashboardController::class, 'administrador'])->name('admin.dashboard');
+    Route::get('/gerente/dashboard', [DashboardController::class, 'gerente'])->name('gerente.dashboard');
+    Route::get('/cliente/dashboard', [DashboardController::class, 'cliente'])->name('cliente.dashboard');
+    Route::get('/empleado/dashboard', [DashboardController::class, 'empleado'])->name('empleado.dashboard');
 
-    // ------------------------------------------
-    // DASHBOARD: EMPLEADO
-    // ------------------------------------------
-    Route::middleware('role:empleado,gerente')->group(function () {
-        Route::get('/empleado/dashboard', [DashboardController::class, 'empleado'])->name('empleado.dashboard');
-    });
+    // ==========================================
+    // 4. CRUD COMPLETO: PRODUCTOS
+    // ==========================================
+    Route::resource('productos', ProductoController::class);
 
-    // ------------------------------------------
-    // DASHBOARD Y GESTIÓN: GERENTE (ADMINISTRADOR)
-    // ------------------------------------------
-    Route::middleware('role:gerente')->group(function () {
-        Route::get('/gerente/dashboard', [DashboardController::class, 'gerente'])->name('gerente.dashboard');
+    // ==========================================
+    // 5. CRUD COMPLETO: CATEGORÍAS
+    // ==========================================
+    Route::resource('categorias', CategoriaController::class);
 
-        // CRUD COMPLETO DE USUARIOS
-        Route::prefix('gerente/usuarios')->name('usuarios.')->group(function () {
-            Route::get('/', [UserController::class, 'index'])->name('index'); // Código y vista para listar usuarios
-            Route::get('/crear', [UserController::class, 'create'])->name('create');
-            Route::post('/', [UserController::class, 'store'])->name('store');
-            Route::get('/{user}/editar', [UserController::class, 'edit'])->name('edit');
-            Route::put('/{user}', [UserController::class, 'update'])->name('update');
-            Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
-        });
+    // ==========================================
+    // 6. CRUD COMPLETO: VENTAS / COMPRAS
+    // ==========================================
+    Route::resource('ventas', VentaController::class)->only(['index', 'create', 'store', 'show']);
+
+    // ==========================================
+    // 7. CRUD COMPLETO: USUARIOS
+    // ==========================================
+    Route::resource('usuarios', UsuarioController::class);
+
+    // Rutas alias para compatibilidad
+    Route::prefix('gerente/usuarios')->name('gerente.usuarios.')->group(function () {
+        Route::get('/', [UsuarioController::class, 'index'])->name('index');
+        Route::get('/crear', [UsuarioController::class, 'create'])->name('create');
+        Route::post('/', [UsuarioController::class, 'store'])->name('store');
+        Route::get('/{usuario}/editar', [UsuarioController::class, 'edit'])->name('edit');
+        Route::put('/{usuario}', [UsuarioController::class, 'update'])->name('update');
+        Route::delete('/{usuario}', [UsuarioController::class, 'destroy'])->name('destroy');
     });
 });

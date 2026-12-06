@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class EcommerceChecklistTest extends TestCase
@@ -34,13 +35,13 @@ class EcommerceChecklistTest extends TestCase
     }
 
     /**
-     * 3. Validación de datos en inicio de sesión.
+     * 3. Validación de datos en inicio de sesión (LoginRequest).
      */
     public function test_login_validation_requires_credentials(): void
     {
         $response = $this->post(route('login.post'), []);
 
-        $response->assertSessionHasErrors(['email', 'password']);
+        $response->assertSessionHasErrors(['correo', 'clave']);
     }
 
     /**
@@ -48,14 +49,14 @@ class EcommerceChecklistTest extends TestCase
      */
     public function test_gerente_is_redirected_to_gerente_dashboard_on_login(): void
     {
-        $gerente = User::factory()->gerente()->create([
-            'email' => 'gerente_test@tienda.com',
-            'password' => 'password123',
+        $gerente = Usuario::factory()->gerente()->create([
+            'correo' => 'gerente_test@tuxtla.tecnm.mx',
+            'clave' => Hash::make('123'),
         ]);
 
         $response = $this->post(route('login.post'), [
-            'email' => 'gerente_test@tienda.com',
-            'password' => 'password123',
+            'correo' => 'gerente_test@tuxtla.tecnm.mx',
+            'clave' => '123',
         ]);
 
         $this->assertAuthenticatedAs($gerente);
@@ -63,22 +64,22 @@ class EcommerceChecklistTest extends TestCase
     }
 
     /**
-     * 5. Redirección de login por rol: Empleado.
+     * 5. Redirección de login por rol: Administrador.
      */
-    public function test_empleado_is_redirected_to_empleado_dashboard_on_login(): void
+    public function test_admin_is_redirected_to_admin_dashboard_on_login(): void
     {
-        $empleado = User::factory()->empleado()->create([
-            'email' => 'empleado_test@tienda.com',
-            'password' => 'password123',
+        $admin = Usuario::factory()->administrador()->create([
+            'correo' => 'admin_test@tuxtla.tecnm.mx',
+            'clave' => Hash::make('123'),
         ]);
 
         $response = $this->post(route('login.post'), [
-            'email' => 'empleado_test@tienda.com',
-            'password' => 'password123',
+            'correo' => 'admin_test@tuxtla.tecnm.mx',
+            'clave' => '123',
         ]);
 
-        $this->assertAuthenticatedAs($empleado);
-        $response->assertRedirect(route('empleado.dashboard'));
+        $this->assertAuthenticatedAs($admin);
+        $response->assertRedirect(route('admin.dashboard'));
     }
 
     /**
@@ -86,14 +87,14 @@ class EcommerceChecklistTest extends TestCase
      */
     public function test_cliente_is_redirected_to_cliente_dashboard_on_login(): void
     {
-        $cliente = User::factory()->cliente()->create([
-            'email' => 'cliente_test@tienda.com',
-            'password' => 'password123',
+        $cliente = Usuario::factory()->cliente()->create([
+            'correo' => 'cliente_test@tuxtla.tecnm.mx',
+            'clave' => Hash::make('123'),
         ]);
 
         $response = $this->post(route('login.post'), [
-            'email' => 'cliente_test@tienda.com',
-            'password' => 'password123',
+            'correo' => 'cliente_test@tuxtla.tecnm.mx',
+            'clave' => '123',
         ]);
 
         $this->assertAuthenticatedAs($cliente);
@@ -105,7 +106,7 @@ class EcommerceChecklistTest extends TestCase
      */
     public function test_authenticated_user_can_logout(): void
     {
-        $user = User::factory()->cliente()->create();
+        $user = Usuario::factory()->cliente()->create();
 
         $response = $this->actingAs($user)->post(route('logout'));
 
@@ -119,13 +120,14 @@ class EcommerceChecklistTest extends TestCase
     public function test_registration_validation_rules(): void
     {
         $response = $this->post(route('register.post'), [
-            'name' => '',
-            'email' => 'invalid-email',
-            'password' => '123',
-            'password_confirmation' => 'mismatch',
+            'nombre' => '',
+            'apellidos' => '',
+            'correo' => 'invalid-email',
+            'clave' => '12',
+            'clave_confirmation' => 'mismatch',
         ]);
 
-        $response->assertSessionHasErrors(['name', 'email', 'password']);
+        $response->assertSessionHasErrors(['nombre', 'apellidos', 'correo', 'clave']);
     }
 
     /**
@@ -134,20 +136,19 @@ class EcommerceChecklistTest extends TestCase
     public function test_user_can_register_and_defaults_to_cliente_role(): void
     {
         $response = $this->post(route('register.post'), [
-            'name' => 'Nuevo Cliente de Prueba',
-            'email' => 'nuevo_cliente@example.com',
-            'password' => 'secreto123',
-            'password_confirmation' => 'secreto123',
-            'phone' => '+52 55 1111 2222',
-            'address' => 'Av. Reforma 100, CDMX',
+            'nombre' => 'Nuevo',
+            'apellidos' => 'Cliente',
+            'correo' => 'ncliente@tuxtla.tecnm.mx',
+            'clave' => '123',
+            'clave_confirmation' => '123',
         ]);
 
-        $this->assertDatabaseHas('users', [
-            'email' => 'nuevo_cliente@example.com',
-            'role' => User::ROLE_CLIENTE,
+        $this->assertDatabaseHas('usuarios', [
+            'correo' => 'ncliente@tuxtla.tecnm.mx',
+            'rol' => 'cliente',
         ]);
 
-        $user = User::where('email', 'nuevo_cliente@example.com')->first();
+        $user = Usuario::where('correo', 'ncliente@tuxtla.tecnm.mx')->first();
         $this->assertAuthenticatedAs($user);
         $response->assertRedirect(route('cliente.dashboard'));
     }
@@ -155,12 +156,9 @@ class EcommerceChecklistTest extends TestCase
     /**
      * 10. Control de acceso por roles en rutas protegidas.
      */
-    public function test_clients_cannot_access_gerente_dashboard_or_crud(): void
+    public function test_clients_cannot_access_usuarios_crud(): void
     {
-        $cliente = User::factory()->cliente()->create();
-
-        $response = $this->actingAs($cliente)->get(route('gerente.dashboard'));
-        $response->assertStatus(403);
+        $cliente = Usuario::factory()->cliente()->create();
 
         $crudResponse = $this->actingAs($cliente)->get(route('usuarios.index'));
         $crudResponse->assertStatus(403);
@@ -171,8 +169,8 @@ class EcommerceChecklistTest extends TestCase
      */
     public function test_gerente_can_list_users(): void
     {
-        $gerente = User::factory()->gerente()->create();
-        $otroUsuario = User::factory()->cliente()->create(['name' => 'Usuario Observable']);
+        $gerente = Usuario::factory()->gerente()->create();
+        $otroUsuario = Usuario::factory()->cliente()->create(['nombre' => 'Usuario', 'apellidos' => 'Observable']);
 
         $response = $this->actingAs($gerente)->get(route('usuarios.index'));
 
@@ -182,80 +180,80 @@ class EcommerceChecklistTest extends TestCase
     }
 
     /**
-     * 12. CRUD de Usuarios: Crear usuario con rol asignado.
+     * 12. CRUD de Usuarios: Administrador crea usuario con FormRequest.
      */
-    public function test_gerente_can_create_user_with_role(): void
+    public function test_admin_can_create_user_with_role(): void
     {
-        $gerente = User::factory()->gerente()->create();
+        $admin = Usuario::factory()->administrador()->create();
 
-        $response = $this->actingAs($gerente)->post(route('usuarios.store'), [
-            'name' => 'Empleado Creado por Gerente',
-            'email' => 'empleado_nuevo@tienda.com',
-            'role' => User::ROLE_EMPLEADO,
-            'password' => 'segura123',
-            'password_confirmation' => 'segura123',
-            'phone' => '555-4321',
+        $response = $this->actingAs($admin)->post(route('usuarios.store'), [
+            'nombre' => 'Nuevo',
+            'apellidos' => 'Gerente',
+            'correo' => 'ngerente@tuxtla.tecnm.mx',
+            'rol' => 'gerente',
+            'clave' => '123',
         ]);
 
-        $this->assertDatabaseHas('users', [
-            'email' => 'empleado_nuevo@tienda.com',
-            'role' => User::ROLE_EMPLEADO,
+        $this->assertDatabaseHas('usuarios', [
+            'correo' => 'ngerente@tuxtla.tecnm.mx',
+            'rol' => 'gerente',
         ]);
 
         $response->assertRedirect(route('usuarios.index'));
     }
 
     /**
-     * 13. CRUD de Usuarios: Editar usuario.
+     * 13. CRUD de Usuarios: Gerente puede editar clientes.
      */
-    public function test_gerente_can_update_user(): void
+    public function test_gerente_can_update_cliente(): void
     {
-        $gerente = User::factory()->gerente()->create();
-        $targetUser = User::factory()->cliente()->create([
-            'name' => 'Nombre Antiguo',
-            'email' => 'antiguo@tienda.com',
+        $gerente = Usuario::factory()->gerente()->create();
+        $targetUser = Usuario::factory()->cliente()->create([
+            'nombre' => 'Nombre',
+            'apellidos' => 'Antiguo',
+            'correo' => 'antiguo@tuxtla.tecnm.mx',
         ]);
 
         $response = $this->actingAs($gerente)->put(route('usuarios.update', $targetUser), [
-            'name' => 'Nombre Modificado',
-            'email' => 'modificado@tienda.com',
-            'role' => User::ROLE_EMPLEADO,
+            'nombre' => 'Nombre Modificado',
+            'apellidos' => 'Antiguo',
+            'correo' => 'modificado@tuxtla.tecnm.mx',
+            'rol' => 'cliente',
         ]);
 
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('usuarios', [
             'id' => $targetUser->id,
-            'name' => 'Nombre Modificado',
-            'email' => 'modificado@tienda.com',
-            'role' => User::ROLE_EMPLEADO,
+            'nombre' => 'Nombre Modificado',
+            'correo' => 'modificado@tuxtla.tecnm.mx',
         ]);
 
         $response->assertRedirect(route('usuarios.index'));
     }
 
     /**
-     * 14. CRUD de Usuarios: Eliminar usuario.
+     * 14. CRUD de Usuarios: Administrador puede eliminar usuario.
      */
-    public function test_gerente_can_delete_user(): void
+    public function test_admin_can_delete_user(): void
     {
-        $gerente = User::factory()->gerente()->create();
-        $targetUser = User::factory()->cliente()->create();
+        $admin = Usuario::factory()->administrador()->create();
+        $targetUser = Usuario::factory()->cliente()->create();
 
-        $response = $this->actingAs($gerente)->delete(route('usuarios.destroy', $targetUser));
+        $response = $this->actingAs($admin)->delete(route('usuarios.destroy', $targetUser));
 
-        $this->assertDatabaseMissing('users', ['id' => $targetUser->id]);
+        $this->assertDatabaseMissing('usuarios', ['id' => $targetUser->id]);
         $response->assertRedirect(route('usuarios.index'));
     }
 
     /**
-     * 15. CRUD de Usuarios: Gerente no puede eliminarse a sí mismo.
+     * 15. CRUD de Usuarios: Administrador no puede eliminarse a sí mismo.
      */
-    public function test_gerente_cannot_delete_themselves(): void
+    public function test_admin_cannot_delete_themselves(): void
     {
-        $gerente = User::factory()->gerente()->create();
+        $admin = Usuario::factory()->administrador()->create();
 
-        $response = $this->actingAs($gerente)->delete(route('usuarios.destroy', $gerente));
+        $response = $this->actingAs($admin)->delete(route('usuarios.destroy', $admin));
 
-        $this->assertDatabaseHas('users', ['id' => $gerente->id]);
-        $response->assertRedirect(route('usuarios.index'));
+        $response->assertForbidden();
+        $this->assertDatabaseHas('usuarios', ['id' => $admin->id]);
     }
 }

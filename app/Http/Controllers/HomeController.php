@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
+use App\Models\Producto;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -9,11 +11,18 @@ use Illuminate\Http\Request;
 class HomeController extends Controller
 {
     /**
-     * Página principal de la tienda (accesible para todos).
+     * Página principal de la tienda (accesible para todos con catálogo de productos y categorías).
      */
     public function index(): View
     {
-        return view('pages.home');
+        $categorias = Categoria::withCount('productos')->take(6)->get();
+        $productos = Producto::with(['categorias', 'usuario'])
+            ->where('existencia', '>', 0)
+            ->latest()
+            ->take(8)
+            ->get();
+
+        return view('pages.home', compact('categorias', 'productos'));
     }
 
     /**

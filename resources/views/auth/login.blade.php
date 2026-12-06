@@ -8,21 +8,24 @@
         <div class="auth-header">
             <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔐</div>
             <h1 class="auth-title">Iniciar Sesión</h1>
-            <p class="auth-subtitle">Ingresa tus credenciales para acceder a tu panel de usuario</p>
+            <p class="auth-subtitle">Sistema E-Commerce con Autenticación Manual y Control de Acceso</p>
         </div>
 
-        <!-- Credenciales Rápidas de Prueba para la Evaluación -->
+        <!-- Credenciales Rápidas de Prueba para la Evaluación TecNM -->
         <div class="quick-credentials">
-            <div class="quick-credentials-title">⚡ Clic para Autocompletar Cuenta de Prueba:</div>
+            <div class="quick-credentials-title">⚡ Clic para Autocompletar Cuenta del Sistema:</div>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                <button type="button" class="quick-btn" onclick="fillLogin('admin@tienda.com', 'password')">
-                    👔 Gerente (Admin)
+                <button type="button" class="quick-btn" onclick="fillLogin('jlopez@tuxtla.tecnm.mx', '123')">
+                    👑 Administrador (Juan)
                 </button>
-                <button type="button" class="quick-btn" onclick="fillLogin('empleado@tienda.com', 'password')">
-                    📦 Empleado
+                <button type="button" class="quick-btn" onclick="fillLogin('msanchez@tuxtla.tecnm.mx', '123')">
+                    👔 Gerente (Mario)
                 </button>
-                <button type="button" class="quick-btn" onclick="fillLogin('cliente@tienda.com', 'password')">
-                    🛒 Cliente
+                <button type="button" class="quick-btn" onclick="fillLogin('mhernandez@tuxtla.tecnm.mx', '123')">
+                    🛒 Cliente (Maria)
+                </button>
+                <button type="button" class="quick-btn" onclick="fillLogin('pmartinez@tuxtla.tecnm.mx', '123')">
+                    🛒 Cliente (Pedro)
                 </button>
             </div>
         </div>
@@ -31,24 +34,25 @@
             @csrf
 
             <div class="form-group">
-                <label for="email" class="form-label">Correo Electrónico <span class="required">*</span></label>
-                <input type="email" name="email" id="email" 
-                       class="form-control @error('email') is-invalid @enderror"
-                       value="{{ old('email', request()->query('email')) }}" 
-                       required autofocus placeholder="tu@email.com">
-                @error('email')
+                <label for="correo" class="form-label">Correo Institucional / Electrónico <span class="required">*</span></label>
+                <input type="email" name="correo" id="correo" 
+                       class="form-control @error('correo') is-invalid @enderror"
+                       value="{{ old('correo', request()->query('correo')) }}" 
+                       required autofocus placeholder="ej. jlopez@tuxtla.tecnm.mx">
+                @error('correo')
                     <div class="form-feedback-error">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="form-group">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                    <label for="password" class="form-label" style="margin-bottom: 0;">Contraseña <span class="required">*</span></label>
+                    <label for="clave" class="form-label" style="margin-bottom: 0;">Contraseña (Clave) <span class="required">*</span></label>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Por defecto: 123</span>
                 </div>
-                <input type="password" name="password" id="password" 
-                       class="form-control @error('password') is-invalid @enderror"
+                <input type="password" name="clave" id="clave" 
+                       class="form-control @error('clave') is-invalid @enderror"
                        required placeholder="Ingresa tu contraseña">
-                @error('password')
+                @error('clave')
                     <div class="form-feedback-error">{{ $message }}</div>
                 @enderror
             </div>
@@ -61,7 +65,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">
-                🚀 Entrar al Sistema
+                🚀 Iniciar Sesión (Login Manual)
             </button>
         </form>
 
@@ -77,9 +81,9 @@
 
 @section('scripts')
 <script>
-    function fillLogin(email, password) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = password;
+    function fillLogin(correo, clave) {
+        document.getElementById('correo').value = correo;
+        document.getElementById('clave').value = clave;
     }
 </script>
 @endsection

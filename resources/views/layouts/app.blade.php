@@ -27,7 +27,7 @@
                     <span>Tienda<span style="color: var(--primary);">Online</span></span>
                 </a>
 
-                <!-- Navegación de páginas públicas (para todos y anónimos) -->
+                <!-- Navegación de páginas públicas -->
                 <ul class="nav-links">
                     <li>
                         <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
@@ -35,18 +35,32 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('productos.index') }}" class="nav-link {{ request()->routeIs('productos.*') ? 'active' : '' }}">
+                            📦 Productos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
+                            🏷️ Categorías
+                        </a>
+                    </li>
+                    @auth
+                    <li>
+                        <a href="{{ route('ventas.index') }}" class="nav-link {{ request()->routeIs('ventas.*') ? 'active' : '' }}">
+                            💳 {{ Auth::user()->esCliente() ? 'Mis Compras' : 'Ventas' }}
+                        </a>
+                    </li>
+                    @if(Auth::user()->esAdministrador() || Auth::user()->esGerente())
+                    <li>
+                        <a href="{{ route('usuarios.index') }}" class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}">
+                            👥 Usuarios
+                        </a>
+                    </li>
+                    @endif
+                    @endauth
+                    <li>
                         <a href="{{ route('quienes-somos') }}" class="nav-link {{ request()->routeIs('quienes-somos') ? 'active' : '' }}">
                             Quiénes Somos
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('mision-vision') }}" class="nav-link {{ request()->routeIs('mision-vision') ? 'active' : '' }}">
-                            Misión y Visión
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('ubicacion') }}" class="nav-link {{ request()->routeIs('ubicacion') ? 'active' : '' }}">
-                            Ubicación
                         </a>
                     </li>
                     <li>
@@ -66,24 +80,25 @@
                             Registrarse
                         </a>
                     @else
-                        <!-- Dashboard según rol -->
-                        @if(Auth::user()->isGerente())
-                            <a href="{{ route('usuarios.index') }}" class="btn btn-secondary btn-sm" title="CRUD de Usuarios">
-                                👥 Usuarios
-                            </a>
-                        @endif
-
                         <a href="{{ route('dashboard') }}" class="btn btn-outline btn-sm">
-                            📊 Mi Panel
+                            📊 Panel
                         </a>
 
-                        <!-- Badge de Rol y Nombre de Usuario -->
-                        <span class="badge {{ Auth::user()->role_badge_class }}">
-                            {{ Auth::user()->role_label }}
+                        <!-- Badge de Rol -->
+                        @php
+                            $rol = strtolower(Auth::user()->rol);
+                            $badgeClass = match($rol) {
+                                'administrador' => 'badge-administrador',
+                                'gerente' => 'badge-gerente',
+                                default => 'badge-cliente',
+                            };
+                        @endphp
+                        <span class="badge {{ $badgeClass }}">
+                            {{ ucfirst($rol) }}
                         </span>
 
                         <span style="font-weight: 600; font-size: 0.88rem; color: var(--text-main);">
-                            {{ Auth::user()->name }}
+                            {{ Auth::user()->nombre_completo ?? Auth::user()->nombre }}
                         </span>
 
                         <!-- Botón de Cerrar Sesión -->
@@ -152,34 +167,35 @@
                         <span>TiendaOnline</span>
                     </div>
                     <p style="line-height: 1.6; margin-bottom: 1.2rem; color: #94a3b8;">
-                        Plataforma integral de comercio electrónico diseñada para brindar la mejor experiencia en compras, gestión operativa y administración integral con control de acceso por roles.
+                        Plataforma de E-Commerce con arquitectura robusta en Laravel: control de acceso por roles, validación con FormRequest, Policies de autorización y registro en bitácoras.
                     </p>
                     <div style="display: flex; gap: 0.5rem;">
+                        <span class="badge badge-administrador">Administrador</span>
                         <span class="badge badge-gerente">Gerente</span>
-                        <span class="badge badge-empleado">Empleado</span>
                         <span class="badge badge-cliente">Cliente</span>
                     </div>
                 </div>
 
                 <div>
-                    <h4 class="footer-title">Empresa</h4>
+                    <h4 class="footer-title">Navegación</h4>
                     <ul class="footer-links">
+                        <li><a href="{{ route('productos.index') }}">Catálogo de Productos</a></li>
+                        <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                         <li><a href="{{ route('quienes-somos') }}">Quiénes Somos</a></li>
-                        <li><a href="{{ route('mision-vision') }}">Misión y Visión</a></li>
-                        <li><a href="{{ route('ubicacion') }}">Ubicación y Sucursales</a></li>
                         <li><a href="{{ route('contacto') }}">Contacto y Soporte</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="footer-title">Acceso</h4>
+                    <h4 class="footer-title">Gestión</h4>
                     <ul class="footer-links">
                         @guest
                             <li><a href="{{ route('login') }}">Iniciar Sesión</a></li>
                             <li><a href="{{ route('register') }}">Crear Cuenta</a></li>
                         @else
                             <li><a href="{{ route('dashboard') }}">Mi Dashboard</a></li>
-                            @if(Auth::user()->isGerente())
+                            <li><a href="{{ route('ventas.index') }}">{{ Auth::user()->esCliente() ? 'Mis Compras' : 'Gestión de Ventas' }}</a></li>
+                            @if(Auth::user()->esAdministrador() || Auth::user()->esGerente())
                                 <li><a href="{{ route('usuarios.index') }}">CRUD de Usuarios</a></li>
                             @endif
                         @endguest
@@ -187,10 +203,10 @@
                 </div>
 
                 <div>
-                    <h4 class="footer-title">Atención al Cliente</h4>
-                    <p style="margin-bottom: 0.5rem; color: #cbd5e1;">📞 800-843-6320</p>
-                    <p style="margin-bottom: 0.5rem; color: #cbd5e1;">✉️ soporte@tiendaonline.com</p>
-                    <p style="color: #94a3b8; font-size: 0.85rem;">Lunes a Sábado: 8:00 AM - 8:00 PM</p>
+                    <h4 class="footer-title">TecNM Tuxtla</h4>
+                    <p style="margin-bottom: 0.5rem; color: #cbd5e1;">📍 Instituto Tecnológico de Tuxtla Gutiérrez</p>
+                    <p style="margin-bottom: 0.5rem; color: #cbd5e1;">✉️ tuxtla.tecnm.mx</p>
+                    <p style="color: #94a3b8; font-size: 0.85rem;">Mini Proyecto 2 - Control de Acceso & Relaciones</p>
                 </div>
             </div>
 

@@ -2,25 +2,18 @@
 
 @section('title', 'Dashboard Cliente')
 
-@php
-    /** @var \App\Models\User $user */
-    $user = $user ?? auth()->user();
-    $comprasRecientes = $comprasRecientes ?? [];
-    $ofertas = $ofertas ?? [];
-@endphp
-
 @section('content')
 <div class="page-header">
     <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
             <div>
                 <span class="badge badge-cliente" style="margin-bottom: 0.5rem;">Nivel de Acceso: Cliente</span>
-                <h1 class="page-title">¡Hola, {{ $user->name }}! 👋</h1>
-                <p class="page-description">Bienvenido a tu panel de compras, pedidos y beneficios exclusivos.</p>
+                <h1 class="page-title">¡Hola, {{ $usuario->nombre_completo }}! 👋</h1>
+                <p class="page-description">Bienvenido a tu panel de compras, catálogo de productos y comprobantes digitales.</p>
             </div>
             <div>
-                <a href="{{ route('home') }}" class="btn btn-primary">
-                    🛍️ Ir al Catálogo de Productos
+                <a href="{{ route('productos.index') }}" class="btn btn-primary">
+                    🛍️ Ver Catálogo de Productos
                 </a>
             </div>
         </div>
@@ -29,99 +22,100 @@
 
 <div class="container" style="padding-bottom: 4rem;">
     <!-- Tarjetas de Resumen para el Cliente -->
-    <div class="grid grid-cols-4" style="margin-bottom: 2.5rem;">
+    <div class="grid grid-cols-3" style="margin-bottom: 2rem;">
         <div class="card" style="border-left: 4px solid var(--primary);">
             <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">
-                Pedidos en Curso
+                Compras Realizadas
             </div>
             <div style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem;">
-                1
-            </div>
-            <div style="font-size: 0.8rem; color: var(--success); font-weight: 600; margin-top: 0.25rem;">
-                🚚 En camino a tu dirección
-            </div>
-        </div>
-
-        <div class="card" style="border-left: 4px solid var(--secondary);">
-            <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">
-                Puntos Fidelidad
-            </div>
-            <div style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem;">
-                850
+                {{ $comprasTotales }}
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-                Equivalente a $85.00 MXN
-            </div>
-        </div>
-
-        <div class="card" style="border-left: 4px solid var(--warning);">
-            <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">
-                Cupones Activos
-            </div>
-            <div style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem;">
-                2
-            </div>
-            <div style="font-size: 0.8rem; color: var(--warning); font-weight: 600; margin-top: 0.25rem;">
-                Hasta 15% de descuento
+                Transacciones registradas con éxito
             </div>
         </div>
 
         <div class="card" style="border-left: 4px solid var(--success);">
             <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">
-                Compras Totales
+                Gasto Total Acumulado
             </div>
-            <div style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem;">
-                3
+            <div style="font-size: 2rem; font-weight: 800; color: var(--success); margin-top: 0.35rem;">
+                ${{ number_format($gastoTotal, 2) }}
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-                Cliente frecuente desde 2026
+                Inversión en artículos de la tienda
+            </div>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--secondary);">
+            <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">
+                Perfil Institucional
+            </div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem;">
+                {{ $usuario->correo }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                TecNM Tuxtla Gutiérrez
             </div>
         </div>
     </div>
 
     <div class="grid grid-cols-3">
-        <!-- Tabla de Pedidos Recientes -->
+        <!-- Tabla de Compras Realizadas -->
         <div style="grid-column: span 2;">
             <div class="card" style="padding: 0; overflow: hidden;">
                 <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="font-size: 1.15rem; font-weight: 700;">📦 Mis Compras y Pedidos Recientes</h3>
-                    <span style="font-size: 0.82rem; color: var(--text-muted);">Actualizado hace unos momentos</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 700;">🧾 Mis Últimas Compras (Ventas como Cliente)</h3>
+                    <a href="{{ route('ventas.index') }}" style="font-size: 0.88rem; font-weight: 600;">Ver historial completo →</a>
                 </div>
 
                 <div class="table-responsive" style="border: none; border-radius: 0;">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>N° Pedido</th>
-                                <th>Artículo</th>
+                                <th>Folio</th>
+                                <th>Producto</th>
+                                <th>Vendedor</th>
                                 <th>Fecha</th>
                                 <th>Total</th>
-                                <th>Estado</th>
-                                <th>Acción</th>
+                                <th style="text-align: right;">Comprobante</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($comprasRecientes as $compra)
+                            @forelse($misCompras as $compra)
                                 <tr>
-                                    <td><strong style="color: var(--primary);">{{ $compra['id'] }}</strong></td>
-                                    <td>{{ $compra['producto'] }}</td>
-                                    <td style="color: var(--text-muted); font-size: 0.85rem;">{{ $compra['fecha'] }}</td>
-                                    <td><strong>{{ $compra['total'] }}</strong></td>
+                                    <td><strong>#VENTA-{{ $compra->id }}</strong></td>
                                     <td>
-                                        <span class="badge {{ $compra['badge'] }}">
-                                            {{ $compra['estado'] }}
-                                        </span>
+                                        <a href="{{ route('productos.show', $compra->producto_id) }}" style="font-weight: 700; color: var(--text-main); text-decoration: none;">
+                                            {{ $compra->producto->nombre ?? 'Producto' }}
+                                        </a>
+                                    </td>
+                                    <td style="font-size: 0.85rem; color: var(--text-muted);">
+                                        {{ $compra->vendedor->nombre_completo ?? 'TiendaOnline' }}
+                                    </td>
+                                    <td style="color: var(--text-muted); font-size: 0.85rem;">
+                                        {{ $compra->fecha ? $compra->fecha->format('d/m/Y') : $compra->created_at->format('d/m/Y') }}
                                     </td>
                                     <td>
-                                        <button type="button" class="btn btn-secondary btn-sm" onclick="verDetalleCompra('{{ $compra['id'] }}')">
-                                            Ver Detalle
-                                        </button>
+                                        <span style="font-weight: 800; color: var(--primary);">
+                                            ${{ number_format($compra->total, 2) }}
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a href="{{ route('ventas.show', $compra) }}" class="btn btn-secondary btn-sm">
+                                            Ticket
+                                        </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
-                                        Aún no has realizado ninguna compra.
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+                                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🛍️</div>
+                                        <div style="font-weight: 700;">Aún no has realizado ninguna compra</div>
+                                        <p style="font-size: 0.9rem; margin-top: 0.25rem;">Explora los productos y adquiere tu primer artículo.</p>
+                                        <a href="{{ route('productos.index') }}" class="btn btn-primary btn-sm" style="margin-top: 1rem;">
+                                            Ir al Catálogo
+                                        </a>
                                     </td>
                                 </tr>
                             @endforelse
@@ -131,54 +125,32 @@
             </div>
         </div>
 
-        <!-- Columna de Cupones y Datos del Cliente -->
-        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-            <!-- Cupones -->
-            <div class="card">
-                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
-                    🎟️ Mis Cupones Disponibles
-                </h3>
-                @forelse($ofertas as $oferta)
-                    <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 0.75rem; border: 1px dashed var(--border-color);">
-                        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">{{ $oferta['titulo'] }}</div>
-                        <div style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.5rem;">{{ $oferta['descripcion'] }}</div>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <code style="background: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; color: var(--primary);">{{ $oferta['codigo'] }}</code>
-                            <span style="font-size: 0.75rem; color: var(--text-muted);">Vence: {{ $oferta['expira'] }}</span>
+        <!-- Productos Sugeridos -->
+        <div class="card">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
+                ✨ Artículos Recomendados
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                @foreach($productosDestacados as $prod)
+                    <div style="padding: 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">
+                            <a href="{{ route('productos.show', $prod) }}" style="color: inherit; text-decoration: none;">
+                                {{ $prod->nombre }}
+                            </a>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.5rem;">
+                            <span style="font-weight: 800; color: var(--primary); font-size: 1.1rem;">
+                                ${{ number_format($prod->precio, 2) }}
+                            </span>
+                            <a href="{{ route('ventas.create', ['producto_id' => $prod->id]) }}" class="btn btn-primary btn-sm">
+                                🛒 Comprar
+                            </a>
                         </div>
                     </div>
-                @empty
-                    <p style="color: var(--text-muted); font-size: 0.9rem;">No hay cupones activos en este momento.</p>
-                @endforelse
-            </div>
-
-            <!-- Datos de Perfil -->
-            <div class="card">
-                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;">
-                    👤 Mis Datos Registrados
-                </h3>
-                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.4rem;">
-                    <strong>Correo:</strong> {{ $user->email }}
-                </p>
-                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.4rem;">
-                    <strong>Teléfono:</strong> {{ $user->phone ?? 'No especificado' }}
-                </p>
-                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">
-                    <strong>Dirección:</strong> {{ $user->address ?? 'No especificada' }}
-                </p>
-                <a href="{{ route('contacto') }}" class="btn btn-secondary btn-sm btn-block">
-                    💬 Solicitar Asistencia o Modificación
-                </a>
+                @endforeach
             </div>
         </div>
     </div>
 </div>
-@endsection
-
-@section('scripts')
-<script>
-    function verDetalleCompra(pedidoId) {
-        alert('Detalle de compra ' + pedidoId + ': Factura y comprobante disponibles para descarga.');
-    }
-</script>
 @endsection
