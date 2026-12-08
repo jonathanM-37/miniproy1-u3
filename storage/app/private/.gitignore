@@ -1,2 +1,5 @@
 *
 !.gitignore
+!tickets/
+tickets/*
+!tickets/ticket_demo.png

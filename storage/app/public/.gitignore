@@ -1,2 +1,14 @@
 *
 !.gitignore
+!productos/
+productos/*
+!productos/audifonos.png
+!productos/bocinas.png
+!productos/lampara-escritorio.png
+!productos/laptop.png
+!productos/monitor.png
+!productos/mouse.png
+!productos/router-wifi.png
+!productos/sample.png
+!productos/smartwatch.png
+!productos/teclado.png
