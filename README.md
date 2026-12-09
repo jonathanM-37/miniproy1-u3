@@ -1,73 +1,84 @@
-# 🛍️ TiendaOnline - E-Commerce en Laravel
+# 🛍️ TiendaOnline — E-Commerce en Laravel
 
-Proyecto de E-Commerce desarrollado en **Laravel 11 / 12** con control de acceso por roles (**Gerente**, **Empleado** y **Cliente**), vistas dinámicas en Blade, dashboards específicos por nivel de usuario y **CRUD completo de usuarios**.
+Sistema E-Commerce desarrollado en **Laravel 13** (**PHP 8.3**) con autenticación manual y verificación en dos factores (**2FA**), control de acceso por roles mediante **Policies y Gates**, gestión de archivos en discos público y privado, dashboard administrativo con relaciones **Eloquent**, integración continua (**CI**) con **GitHub Actions** y despliegue continuo (**CD**) en **Railway**.
+
+- 🌐 **Aplicación en producción (Railway):** https://miniproy1-u3-production.up.railway.app
+- 📦 **Repositorio GitHub:** https://github.com/jonathanM-37/miniproy1-u3
 
 ---
 
-## 🚀 Guía de Instalación para Colaboradores
+## ✨ Funcionalidades Principales
 
-Si descargas o clonas este repositorio en otra máquina, sigue estos sencillos pasos:
+- **Autenticación Manual + 2FA Obligatorio:** Validación de credenciales contra la tabla `usuarios`, generación de código OTP numérico de 6 dígitos con expiración de 5 minutos (`codigos_verificacion`), envío mediante `Codigo2FAMailable` y bitácora en `storage/logs/autenticacion.log`.
+- **Control de Acceso por Roles (Policies y Gates):**
+  - **Administrador:** Estadísticas globales en dashboard (`hasMany`, `belongsToMany`, `hasManyThrough`), gestión total de usuarios, productos, categorías y ventas.
+  - **Gerente:** Validación de ventas, consulta de todos los tickets, administración de catálogo y edición de clientes.
+  - **Vendedor:** Consulta de catálogo y seguimiento de ventas de sus productos.
+  - **Cliente / Comprador:** Exploración del catálogo, compra de productos con comprobante y consulta de sus propios tickets.
+- **Gestión de Archivos:**
+  - **Disco Público (`public`):** Fotografías de productos (`storage/app/public/productos`).
+  - **Disco Privado (`private`):** Tickets/comprobantes servidos únicamente mediante controlador autorizado y policy `verTicket`.
+- **Integración y Despliegue Continuo (CI/CD):**
+  - Pipeline CI en `.github/workflows/laravel.yml` ejecutado automáticamente en cada `push` y `pull_request` hacia `main` (PHP 8.3, Composer, SQLite, migraciones, seeders y suite de pruebas).
+  - Despliegue automático (CD) en Railway conectado a la rama `main`.
 
-### 1. Clonar o descargar el proyecto
+---
+
+## 🚀 Instalación y Ejecución Local
+
+### 1. Clonar el repositorio e instalar dependencias
 ```bash
-git clone https://github.com/TU-USUARIO/TU-REPOSITORIO.git
-cd miniproy
-```
-
-### 2. Instalar dependencias de PHP
-```bash
+git clone https://github.com/jonathanM-37/miniproy1-u3.git
+cd miniproy1-u3
 composer install
 ```
 
-### 3. Configurar el archivo de entorno (`.env`)
-Copia la plantilla `.env.example` para crear tu `.env`:
-* En Windows (PowerShell / CMD):
-  ```powershell
-  copy .env.example .env
-  ```
-* En Linux / macOS / Git Bash:
-  ```bash
-  cp .env.example .env
-  ```
-
-Genera la clave única de la aplicación:
+### 2. Configurar archivo de entorno (`.env`)
 ```bash
+cp .env.example .env
 php artisan key:generate
 ```
+*(En Windows PowerShell: `copy .env.example .env`)*
 
-### 4. Base de Datos y Carga de Datos Iniciales (Seeders)
-Por defecto en Laragon o XAMPP, el proyecto busca la base `ecommerce_db` con usuario `root` y sin contraseña.
+### 3. Configurar base de datos y seeders
+Por defecto `.env.example` utiliza MySQL (`ecommerce_db` en `127.0.0.1:3306` con usuario `root` sin contraseña), o puedes cambiar `DB_CONNECTION=sqlite` en `.env`.
 
-1. Asegúrate de tener MySQL iniciado y que exista la base de datos `ecommerce_db` (puedes crearla con `mysql -u root -e "CREATE DATABASE IF NOT EXISTS ecommerce_db;"` o desde HeidiSQL / phpMyAdmin).
-2. Ejecuta las migraciones y los seeders automáticos:
 ```bash
-php artisan migrate --seed
+php artisan migrate:fresh --seed
+php artisan storage:link
 ```
 
-*(Nota: Si no deseas usar MySQL, puedes cambiar `DB_CONNECTION=sqlite` en tu `.env`).*
-
-### 5. Iniciar el Servidor de Desarrollo
+### 4. Iniciar el servidor local
 ```bash
 php artisan serve
 ```
-Abre en tu navegador: [http://localhost:8000](http://localhost:8000)
+Abre en tu navegador: http://localhost:8000
+
+> **Nota para 2FA en entorno local y en Railway:**
+> Con `MAIL_MAILER=log`, el código OTP de 6 dígitos se registra en `storage/logs/laravel.log` en local, y en la pestaña **Deploy Logs** dentro de Railway en producción (mediante `LOG_STACK=single,stderr`).
 
 ---
 
-## 🔑 Cuentas de Demostración Pre-configuradas
+## 🔑 Cuentas Preconfiguradas (`DatabaseSeeder`)
 
-El seeder incluye tres cuentas listas para probar las redirecciones de rol y permisos:
-
-| Nivel / Rol | Correo Electrónico | Contraseña | Dashboard Asignado |
-| :--- | :--- | :--- | :--- |
-| **Gerente (Admin)** | `admin@tienda.com` | `password` | `/gerente/dashboard` + CRUD `/gerente/usuarios` |
-| **Empleado** | `empleado@tienda.com` | `password` | `/empleado/dashboard` |
-| **Cliente** | `cliente@tienda.com` | `password` | `/cliente/dashboard` |
+| Rol | Usuario / Correo | Contraseña | Cantidad sembrada |
+|---|---|---|---|
+| 👑 **Administrador** | `admin` (o `admin@tienda.com`) | `nimda` | 1 |
+| 👔 **Gerente** | `gerente@tienda.com`, `gerente2@tienda.com` | `123` | 2 |
+| 💼 **Vendedor** | `vendedor@tienda.com` (`vendedor1..5@tienda.com`) | `123` | 6 (3 productos c/u) |
+| 🛒 **Cliente** | `cliente@tienda.com` (`comprador1..9@tienda.com`) | `123` | 10 |
 
 ---
 
 ## 🧪 Pruebas Automatizadas
-Para verificar el correcto funcionamiento de todas las rutas, autenticaciones y el CRUD de usuarios:
+
+El proyecto cuenta con **41 pruebas automatizadas** (`281` aserciones) en `tests/Feature/`:
+- `Proyecto4PruebasTest.php`
+- `EcommerceChecklistTest.php`
+- `MiniProyecto2Test.php`
+- `MiniProyecto3Test.php`
+
+Para ejecutarlas localmente:
 ```bash
 php artisan test
 ```
